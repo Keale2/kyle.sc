@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Marketing Technology Inventory | Sample Dataset</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+
+        :root {
+            --ink-950: #122347;
+            --ink-900: #1a2f5f;
+            --ink-800: #223d73;
+            --aqua-600: #169aa6;
+            --aqua-200: #d6f0f2;
+            --slate-700: #5a657d;
+            --slate-300: #d7dde8;
+            --surface-50: #f2f4f8;
+            --surface-0: #ffffff;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --section-pad: 1.3rem;
+            --shadow-sm: 0 8px 20px rgba(18, 35, 71, 0.07);
+            --transition: all 0.2s ease;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: var(--surface-50);
+            color: var(--slate-700);
+            line-height: 1.6;
+            font-size: 0.92rem;
+            /* Full-height column so main grows and the footer sits at the bottom on short pages */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        header {
+            background: radial-gradient(circle at 80% 20%, rgba(78, 208, 203, 0.18) 0, rgba(78, 208, 203, 0.04) 35%, transparent 60%), linear-gradient(140deg, #1f3568 0%, #203b71 46%, #1b3d70 100%);
+            color: #e7ebf4;
+          padding: 3rem 1.5rem 2.2rem;
+        }
+
+        header .wrap,
+        main {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        header .wrap {
+          padding-inline: var(--section-pad);
+        }
+
+        header h1 {
+            font-size: clamp(1.6rem, 3vw, 2.4rem);
+            line-height: 1.1;
+            color: #f4f7ff;
+            margin-bottom: 0.6rem;
+        }
+
+        header p {
+            color: rgba(231, 235, 244, 0.86);
+            max-width: 860px;
+        }
+
+        main {
+          padding: 3rem 1.5rem 1.4rem;
+          flex: 1 0 auto;
+          width: 100%;
+        }
+
+        section {
+            background: var(--surface-0);
+            border: 1px solid #e4e9f3;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: var(--section-pad);
+          margin-bottom: 1rem;
+        }
+
+        h2 {
+          color: var(--ink-950);
+          font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+          line-height: 1.25;
+          margin-bottom: 0.75rem;
+        }
+
+        /* ---------- Inventory ---------- */
+        :root {
+            --inv-bg: var(--surface-50);
+            --inv-surface: var(--surface-0);
+            --inv-ink: var(--ink-950);
+            --inv-muted: var(--slate-700);
+            --inv-line: #dce1eb;
+            --inv-row: #f7f8fc;
+            --inv-accent: #0b7f8a;
+            --inv-accent-weak: #ddf1f3;
+            --inv-accent-hover: #c9e8eb;
+            --inv-focus: #a35d00;
+            --inv-track: #d5dbe8;
+            --inv-dotring: rgba(15, 27, 61, 0.28);
+            --inv-dotring-strong: rgba(15, 27, 61, 0.6);
+            --s-active: #2e9e5b;
+            --s-dev: #4a7bd9;
+            --s-pilot: #e8a33d;
+            --s-explore: #f2cc85;
+            --s-off: #b9bfce;
+            --s-retired: #6d7690;
+            --s-unset: transparent;
+            --ai-native: #0b7f8a;
+            --ai-enabled: #6a4fd6;
+            --ai-addon: #b3478f;
+            --inv-amber-bg: #fff3dc;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        section.inventory {
+            background: none;
+            border: 0;
+            box-shadow: none;
+            padding: 0;
+            color: var(--inv-ink);
+            font-size: 0.9375rem;
+            line-height: 1.55;
+        }
+
+        /* :where keeps this reset weaker than the component classes */
+        :where(.inventory) :is(button, input, select) {
+            font: inherit;
+            color: inherit;
+        }
+
+        .inventory :focus-visible {
+            outline: 3px solid var(--inv-focus);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .inv-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .inv-main {
+            min-width: 0;
+        }
+
+        /* Controls row: search, owner and clear on the left; grouping on the right */
+        .inv-controls {
+            container-type: inline-size;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .inv-finds {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            flex: 1 1 380px;
+            min-width: 0;
+        }
+
+        .inv-finds input[type="search"] {
+            flex: 1 1 180px;
+            min-width: 120px;
+        }
+
+        .inv-finds select {
+            flex: 0 1 190px;
+            min-width: 0;
+        }
+
+        .inv-input {
+            background: var(--inv-surface);
+            border: 1px solid var(--inv-line);
+            border-radius: 8px;
+            padding: 8px 10px;
+            min-height: 40px;
+            font-size: 0.92rem;
+        }
+
+        .inv-input.is-active {
+            border-color: var(--inv-accent);
+            background: var(--inv-accent-weak);
+        }
+
+        .inv-clear {
+            position: relative;
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--inv-line);
+            background: var(--inv-surface);
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .inv-clear:hover {
+            border-color: var(--inv-accent);
+            color: var(--inv-accent);
+        }
+
+        .inv-clear svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .inv-clear-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 10px;
+            background: var(--inv-accent);
+            color: var(--inv-surface);
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 19px;
+            text-align: center;
+        }
+
+        .inv-groupctl {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .inv-groupctl-label {
+            color: var(--inv-muted);
+            font-size: 0.86rem;
+        }
+
+        .inv-seg {
+            display: inline-flex;
+            border: 1px solid var(--inv-line);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--inv-surface);
+        }
+
+        .inv-seg button {
+            border: 0;
+            background: none;
+            padding: 6px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .inv-seg button + button {
+            border-left: 1px solid var(--inv-line);
+        }
+
+        .inv-seg button:hover {
+            background: var(--inv-row);
+        }
+
+        .inv-seg button[aria-pressed="true"] {
+            background: var(--inv-ink);
+            color: var(--inv-surface);
+        }
+
+        .inv-seg svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+        }
+
+        @container (max-width: 760px) {
+            .inv-seg-text,
+            .inv-groupctl-label {
+                display: none;
+            }
+
+            .inv-seg button {
+                padding: 8px 12px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .inv-finds {
+                display: grid;
+                grid-template-columns: 1fr auto;
+            }
+
+            .inv-finds input[type="search"] {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Category, status and AI dropdowns (the summary replaces them on wide screens) */
+        .inv-mobile-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .inv-mobile-filters select {
+            flex: 1 1 130px;
+            min-width: 0;
+        }
+
+        /* Table */
+        .inv-listwrap {
+            container-type: inline-size;
+            background: var(--inv-surface);
+            border: 1px solid var(--inv-line);
+            border-radius: 12px;
+        }
+
+        table.inv-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            table-layout: fixed;
+            font-size: inherit;
+        }
+
+        .inv-table th,
+        .inv-table td {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--inv-line);
+            vertical-align: top;
+            background: none;
+            color: inherit;
+            white-space: normal;
+        }
+
+        .inv-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--inv-surface);
+            padding: 0;
+            border-bottom: 2px solid var(--inv-line);
+        }
+
+        .inv-table thead th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .inv-table thead th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .inv-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .inv-table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 11px;
+        }
+
+        .inv-table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 11px;
+        }
+
+        th.inv-col-name { width: 42%; }
+        th.inv-col-category { width: 32%; }
+        th.inv-col-owner { width: 26%; }
+
+        .inv-sort {
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--inv-muted);
+            text-align: left;
+        }
+
+        .inv-sort:hover {
+            color: var(--inv-ink);
+        }
+
+        .inv-sort-arrow {
+            font-size: 0.7rem;
+            color: var(--inv-accent);
+        }
+
+        .inv-table tbody tr[data-id] {
+            cursor: pointer;
+        }
+
+        .inv-table tbody tr[data-id]:hover td {
+            background: var(--inv-row);
+        }
+
+        .inv-table tbody tr.is-selected td {
+            background: var(--inv-accent-weak);
+        }
+
+        /* Hovering the selected row darkens it slightly instead of hiding the selection */
+        .inv-table tbody tr[data-id].is-selected:hover td {
+            background: var(--inv-accent-hover);
+        }
+
+        /* Accent bar on the selected row */
+        .inv-table tbody tr.is-selected td:first-child {
+            box-shadow: inset 4px 0 0 var(--inv-accent);
+        }
+
+        /* Beside the panel, the selected row ends in an arrow pointing to it */
+        @media (min-width: 1100px) {
+            .inv-table td.inv-col-owner {
+                position: relative;
+                padding-right: 32px;
+            }
+
+            .inv-table tbody tr.is-selected td.inv-col-owner::after {
+                content: "";
+                position: absolute;
+                right: 14px;
+                top: 50%;
+                width: 7px;
+                height: 7px;
+                border-top: 2px solid var(--inv-accent);
+                border-right: 2px solid var(--inv-accent);
+                transform: translateY(-50%) rotate(45deg);
+            }
+        }
+
+        .inv-table tr.inv-group td {
+            background: var(--inv-bg);
+            padding: 0;
+        }
+
+        .inv-group-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            border: 0;
+            background: none;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        .inv-group-btn:hover {
+            background: var(--inv-row);
+        }
+
+        .inv-group-count {
+            color: var(--inv-muted);
+            font-weight: 400;
+        }
+
+        .inv-chevron {
+            width: 0;
+            height: 0;
+            border-left: 6px solid currentColor;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            transition: transform 0.15s;
+            flex: none;
+        }
+
+        .inv-group-btn[aria-expanded="true"] .inv-chevron {
+            transform: rotate(90deg);
+        }
+
+        /* Tool cell: status dot, then the name with its AI icon */
+        .inv-tool {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .inv-dot {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--dot);
+            box-shadow: inset 0 0 0 1px var(--inv-dotring);
+            margin-top: 6px;
+            margin-top: calc((1lh - 10px) / 2);
+        }
+
+        /* Pale status colours get a stronger outline so the dot keeps 3:1 contrast */
+        .inv-dot.is-pale {
+            box-shadow: inset 0 0 0 1.5px var(--inv-dotring-strong);
+        }
+
+        /* "Not set" is a hollow ring, so it doesn't rely on colour */
+        .inv-dot.is-unset {
+            box-shadow: inset 0 0 0 1.5px var(--inv-muted);
+        }
+
+        .inv-tool-main {
+            min-width: 0;
+        }
+
+        .inv-name {
+            display: block;
+            font-weight: 700;
+            color: var(--inv-ink);
+            text-decoration: none;
+        }
+
+        /* The row opens the panel on click; the link is for keyboard, screen readers and new tabs */
+        .inv-table tbody tr[data-id]:hover .inv-name-text,
+        .inv-name:focus-visible .inv-name-text {
+            text-decoration: underline;
+        }
+
+        .inv-ai {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid currentColor;
+            vertical-align: -0.06em;
+        }
+
+        .inv-name .inv-ai {
+            margin-left: 3px;
+        }
+
+        .inv-ai svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .inv-ai.is-native {
+            background: var(--ai-native);
+            border-color: var(--ai-native);
+            color: var(--inv-surface);
+        }
+
+        .inv-ai.is-enabled {
+            color: var(--ai-enabled);
+        }
+
+        .inv-ai.is-addon {
+            color: var(--ai-addon);
+            border-style: dashed;
+        }
+
+        .inv-mini,
+        .inv-mini-owner {
+            display: none;
+        }
+
+        .inv-mini,
+        .inv-sub {
+            color: var(--inv-muted);
+            font-size: 0.84rem;
+        }
+
+        .inv-unassigned {
+            color: var(--inv-muted);
+            font-style: italic;
+        }
+
+        @container (max-width: 640px) {
+            .inv-col-category {
+                display: none;
+            }
+
+            .inv-mini {
+                display: block;
+            }
+        }
+
+        @container (max-width: 470px) {
+            .inv-col-owner {
+                display: none;
+            }
+
+            .inv-mini-owner {
+                display: inline;
+            }
+        }
+
+        .inv-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--inv-muted);
+        }
+
+        .inv-btn {
+            background: var(--inv-surface);
+            border: 1px solid var(--inv-line);
+            border-radius: 8px;
+            padding: 8px 14px;
+            min-height: 40px;
+            cursor: pointer;
+            margin-left: 6px;
+        }
+
+        .inv-btn:hover {
+            border-color: var(--inv-accent);
+        }
+
+        /* Side panel */
+        .inv-panel {
+            background: var(--inv-surface);
+            border: 1px solid var(--inv-line);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* The selected row's accent bar, repeated on the panel's edge while a tool is open.
+           Drawn on top so the panel's sections can't cover it. */
+        .inv-split.has-tool .inv-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            border-radius: inherit;
+            box-shadow: inset 4px 0 0 var(--inv-accent);
+            pointer-events: none;
+        }
+
+        .inv-panel-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .inv-scrim {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 13, 26, 0.5);
+            z-index: 1050;
+        }
+
+        @media (min-width: 1100px) {
+            .inv-split {
+                grid-template-columns: minmax(0, 1fr) 460px;
+            }
+
+            .inv-panel {
+                position: sticky;
+                top: 16px;
+                max-height: calc(100vh - 32px);
+            }
+        }
+
+        @media (max-width: 1099px) {
+            .inv-split:not(.has-tool) .inv-panel {
+                display: none;
+            }
+
+            .inv-split.has-tool .inv-panel {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: min(540px, 100%);
+                z-index: 1100;
+                border-radius: 0;
+                box-shadow: -12px 0 40px rgba(8, 13, 26, 0.3);
+            }
+
+            .inv-scrim.is-shown {
+                display: block;
+            }
+        }
+
+        .inv-phead {
+            padding: 16px 20px 12px;
+            border-bottom: 1px solid var(--inv-line);
+            flex: none;
+        }
+
+        .inv-ptop {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .inv-phead h2 {
+            font-size: 1.45rem;
+            margin: 0;
+        }
+
+        .inv-phead h2:focus {
+            outline: none;
+        }
+
+        .inv-scope {
+            color: var(--inv-muted);
+            font-size: 0.86rem;
+            margin: 4px 0 0;
+        }
+
+        .inv-close {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--inv-line);
+            background: var(--inv-surface);
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .inv-close:hover {
+            border-color: var(--inv-accent);
+        }
+
+        .inv-pbody {
+            overflow: auto;
+            flex: 1;
+            min-height: 0;
+            padding: 0 20px 26px;
+        }
+
+        /* Summary: every item below the hint is a filter button */
+        .inv-nums {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin: 16px 0 4px;
+            border-bottom: 1px solid var(--inv-line);
+            padding-bottom: 16px;
+        }
+
+        .inv-nums div {
+            padding-right: 8px;
+        }
+
+        .inv-nums b {
+            display: block;
+            font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+            font-size: 1.9rem;
+            font-weight: 600;
+            line-height: 1.05;
+        }
+
+        .inv-nums span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--inv-muted);
+            line-height: 1.25;
+        }
+
+        .inv-hint {
+            font-size: 0.82rem;
+            color: var(--inv-muted);
+            margin: 12px 0 0;
+        }
+
+        .inv-ssec {
+            margin-top: 20px;
+        }
+
+        .inv-ssec h3 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--inv-ink);
+        }
+
+        .inv-ssec h3:has(+ .inv-subt) {
+            margin-bottom: 2px;
+        }
+
+        .inv-subt {
+            font-size: 0.8rem;
+            color: var(--inv-muted);
+            margin: 0 0 8px;
+        }
+
+        .inv-stack {
+            display: flex;
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+            background: var(--inv-track);
+            gap: 2px;
+            margin-bottom: 6px;
+        }
+
+        .inv-stack i {
+            display: block;
+            height: 100%;
+        }
+
+        .inv-fbtn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: calc(100% + 16px);
+            margin: 0 -8px;
+            text-align: left;
+            border: 0;
+            background: none;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .inv-fbtn:hover {
+            background: var(--inv-row);
+        }
+
+        /* Selected: tint and a left bar. Never bold, which made labels wrap. */
+        .inv-fbtn[aria-pressed="true"] {
+            background: var(--inv-accent-weak);
+            box-shadow: inset 3px 0 0 var(--inv-accent);
+        }
+
+        .inv-fbtn:disabled {
+            opacity: 0.38;
+            cursor: default;
+            background: none;
+        }
+
+        .inv-fbtn > b {
+            margin-left: auto;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .inv-leg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 10px;
+        }
+
+        .inv-leg .inv-fbtn {
+            width: 100%;
+            margin: 0;
+        }
+
+        .inv-sw {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex: none;
+        }
+
+        .inv-sw.is-unset {
+            background: transparent;
+            box-shadow: inset 0 0 0 1.5px var(--inv-muted);
+        }
+
+        .inv-ai.is-mini {
+            width: 17px;
+            height: 17px;
+            flex: none;
+        }
+
+        .inv-ai.is-mini svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .inv-fbtn.is-bar {
+            display: grid;
+            grid-template-columns: 172px 1fr 36px;
+            gap: 10px;
+        }
+
+        .inv-bar {
+            height: 12px;
+            background: var(--inv-track);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .inv-bar-total {
+            display: block;
+            height: 100%;
+            background: #9aa6c0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .inv-bar-ai {
+            display: block;
+            height: 100%;
+            background: var(--inv-accent);
+        }
+
+        .inv-bar-count {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .inv-note {
+            font-size: 0.8rem;
+            color: var(--inv-muted);
+            margin: 6px 0 0;
+        }
+
+        .inv-linkbtn {
+            background: none;
+            border: 0;
+            padding: 6px 0 0;
+            color: var(--inv-accent);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.86rem;
+        }
+
+        .inv-linkbtn:hover {
+            text-decoration: underline;
+        }
+
+        /* Below 1100px the summary is a collapsible section above the list */
+        .inv-inline {
+            background: var(--inv-surface);
+            border: 1px solid var(--inv-line);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            padding: 0 18px;
+        }
+
+        .inv-inline > summary {
+            cursor: pointer;
+            font-weight: 700;
+            padding: 12px 0;
+        }
+
+        .inv-inline-scope {
+            display: block;
+            font-weight: 400;
+            font-size: 0.86rem;
+            color: var(--inv-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inv-inline-body {
+            padding-bottom: 14px;
+        }
+
+        @media (min-width: 1100px) {
+            .inv-mobile-filters,
+            .inv-inline {
+                display: none;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .inv-fbtn.is-bar {
+                grid-template-columns: 130px 1fr 30px;
+            }
+        }
+
+        /* Tool view in the side panel */
+        .inv-badges {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            align-items: center;
+        }
+
+        .inv-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 1px 9px 1px 7px;
+            border-radius: 999px;
+            border: 1.5px solid currentColor;
+            white-space: nowrap;
+        }
+
+        .inv-pill svg {
+            width: 12px;
+            height: 12px;
+            flex: none;
+        }
+
+        .inv-pill.is-native {
+            background: var(--ai-native);
+            border-color: var(--ai-native);
+            color: var(--inv-surface);
+        }
+
+        .inv-pill.is-enabled {
+            color: var(--ai-enabled);
+        }
+
+        .inv-pill.is-addon {
+            color: var(--ai-addon);
+            border-style: dashed;
+        }
+
+        .inv-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            margin-left: auto;
+        }
+
+        .inv-status .inv-dot {
+            margin-top: 0;
+        }
+
+        .inv-facts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+            padding: 16px 0 14px;
+        }
+
+        .inv-fact small {
+            display: block;
+            color: var(--inv-muted);
+            font-size: 0.8rem;
+        }
+
+        .inv-fact div {
+            font-size: 0.94rem;
+        }
+
+        .inv-tabs {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--inv-surface);
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--inv-line);
+            margin: 0 -20px;
+            padding: 0 20px;
+        }
+
+        .inv-tab {
+            border: 0;
+            background: none;
+            padding: 10px 12px;
+            cursor: pointer;
+            color: var(--inv-muted);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .inv-tab:hover {
+            color: var(--inv-ink);
+        }
+
+        .inv-tab[aria-selected="true"] {
+            color: var(--inv-ink);
+            border-bottom-color: var(--inv-accent);
+        }
+
+        .inv-tabbody {
+            padding-top: 18px;
+        }
+
+        .inv-tabbody h3 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin: 0 0 4px;
+            color: var(--inv-ink);
+        }
+
+        .inv-tabbody p {
+            margin: 0;
+        }
+
+        .inv-lead {
+            font-size: 1.04rem;
+            line-height: 1.6;
+            margin: 0 0 20px;
+        }
+
+        .inv-callout {
+            background: var(--inv-accent-weak);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .inv-opp {
+            border: 1.5px dashed var(--inv-accent);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .inv-gapcard {
+            background: var(--inv-amber-bg);
+            border-left: 4px solid var(--s-pilot);
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .inv-noteblock {
+            border-left: 3px solid var(--inv-line);
+            padding: 2px 0 2px 14px;
+            color: var(--inv-muted);
+        }
+
+        .inv-clamped {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: var(--lines, 4);
+            overflow: hidden;
+            overflow-wrap: anywhere;
+        }
+
+        .inv-clamped.is-open {
+            display: block;
+            -webkit-line-clamp: unset;
+        }
+
+        .inv-more {
+            border: 0;
+            background: none;
+            color: var(--inv-accent);
+            padding: 4px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .inv-nodoc {
+            border: 1px dashed var(--inv-line);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 6px;
+            color: var(--inv-muted);
+        }
+
+        .inv-nodoc a {
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--inv-accent);
+        }
+
+        /* Slide-over below 1100px (turned off for reduced motion below) */
+        @media (max-width: 1099px) {
+            .inv-split.has-tool .inv-panel {
+                animation: inv-slide 0.2s ease-out;
+            }
+
+            .inv-scrim.is-shown {
+                animation: inv-fade 0.2s ease-out;
+            }
+        }
+
+        @keyframes inv-slide {
+            from { transform: translateX(100%); }
+        }
+
+        @keyframes inv-fade {
+            from { opacity: 0; }
+        }
+
+        /* Tool change cue: the panel rebuilds its content when the selected tool changes,
+           so these run once per new tool. Self-contained; delete this block to remove it. */
+        @media (min-width: 1100px) {
+            .inv-split.has-tool .inv-panel-content > * {
+                animation: inv-enter 0.18s ease-out;
+            }
+
+            .inv-split.has-tool .inv-phead {
+                border-radius: 11px 11px 0 0;
+                animation: inv-enter 0.18s ease-out, inv-flash 0.7s ease-out;
+            }
+        }
+
+        @keyframes inv-enter {
+            from { opacity: 0; }
+        }
+
+        @keyframes inv-flash {
+            from { background-color: var(--inv-accent-weak); }
+        }
+        /* End of tool change cue */
+
+        /* Dark mode: inventory tokens, plus the site shell around it */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --inv-bg: #0b1120;
+                --inv-surface: #131b30;
+                --inv-ink: #e7ecf6;
+                --inv-muted: #95a1bc;
+                --inv-line: #25304d;
+                --inv-row: #182139;
+                --inv-accent: #4cc3ce;
+                --inv-accent-weak: #12343b;
+                --inv-accent-hover: #184450;
+                --inv-focus: #f2b45a;
+                --inv-track: #2a3556;
+                --inv-dotring: rgba(255, 255, 255, 0.32);
+                --inv-dotring-strong: rgba(255, 255, 255, 0.55);
+                --inv-amber-bg: #33270f;
+                --s-explore: #b8924a;
+                --s-off: #56617f;
+                --s-retired: #8e99b5;
+                --ai-native: #4cc3ce;
+                --ai-enabled: #a99bff;
+                --ai-addon: #f08bc4;
+            }
+
+            body {
+                background: var(--inv-bg);
+                color: var(--inv-muted);
+            }
+
+            section {
+                background: var(--inv-surface);
+                border-color: var(--inv-line);
+                box-shadow: none;
+            }
+
+            h2 {
+                color: var(--inv-ink);
+            }
+
+            footer {
+                background: #070c18;
+            }
+
+            .inv-bar-total {
+                background: #66728f;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .inventory *,
+            .inventory,
+            .inv-scrim {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+        footer {
+            margin-top: 1.2rem;
+            background: var(--ink-950);
+            color: #fff;
+            text-align: center;
+            padding: 1.2rem;
+            border-top: 4px solid #2baebf;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 760px) {
+            :root { --section-pad: 1rem; }
+            header { padding: 2.5rem 1rem 1.8rem; }
+            main { padding: 2rem 1rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <h1>Marketing Technology Inventory</h1>
+        <p>A shared inventory of marketing and digital tools, including what they are, how they are used, ownership and technical partner details, and AI classification and lifecycle status. Populated with fictional sample data.</p>
+    </div>
+</header>
+
+<main>
+  <section id="inventory" class="inventory" aria-labelledby="inventoryTitle">
+    <h2 id="inventoryTitle" class="sr-only">Inventory</h2>
+    <div class="inv-split" id="invSplit">
+      <div class="inv-main">
+        <div class="inv-mobile-filters">
+          <select id="categoryFilter" class="inv-input" data-filter="cat" aria-label="Category"></select>
+          <select id="statusFilter" class="inv-input" data-filter="status" aria-label="Status"></select>
+          <select id="aiFilter" class="inv-input" data-filter="ai" aria-label="AI coverage"></select>
+        </div>
+        <div id="inlineSummary"></div>
+        <div class="inv-controls">
+          <div class="inv-finds" role="search">
+            <input type="search" id="searchInput" class="inv-input" data-filter="q" placeholder="Search tools or owners" aria-label="Search tools">
+            <select id="ownerFilter" class="inv-input" data-filter="owner" aria-label="Owner"></select>
+            <button type="button" id="clearAll" class="inv-clear" data-clear style="visibility: hidden" aria-label="Clear all filters" title="Clear all filters"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg><span class="inv-clear-count" aria-hidden="true"></span></button>
+          </div>
+          <div class="inv-groupctl">
+            <span class="inv-groupctl-label" id="groupLabel">Group by</span>
+            <div class="inv-seg" role="group" aria-labelledby="groupLabel">
+              <button type="button" data-group="" aria-pressed="true" title="No grouping" aria-label="No grouping"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h10"/></svg><span class="inv-seg-text">None</span></button>
+              <button type="button" data-group="cat" aria-pressed="false" title="Group by category" aria-label="Group by category"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="inv-seg-text">Category</span></button>
+              <button type="button" data-group="status" aria-pressed="false" title="Group by status" aria-label="Group by status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg><span class="inv-seg-text">Status</span></button>
+            </div>
+          </div>
+        </div>
+        <div id="resultCount" class="sr-only" aria-live="polite"></div>
+        <div class="inv-listwrap"><table class="inv-table" id="inventoryTable"></table></div>
+      </div>
+      <aside id="invPanel" class="inv-panel" aria-label="Inventory summary">
+        <div id="panelContent" class="inv-panel-content"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<div id="invScrim" class="inv-scrim"></div>
+
+<footer>
+    Marketing Technology Inventory · Fictional Sample Dataset
+</footer>
+
+<script id="inventoryData" type="application/json">
+{
+  "sourceFile": "Marketing_Technology_Inventory_Sample.xlsx",
+  "sheetName": "Capabilities",
+  "columns": [
+    "Tool",
+    "Overview",
+    "Category",
+    "Sub Category",
+    "AI",
+    "Status",
+    "Current uses",
+    "AI capabilities & use",
+    "Further leverage",
+    "Problems/Gaps",
+    "Owner/Point of Contact",
+    "IT Partner",
+    "Verified",
+    "Contract information",
+    "Notes"
+  ],
+  "rows": [
+    {
+      "Tool": "Figma",
+      "Overview": "Collaborative interface design and prototyping tool used for web layouts, wireframes, and shared component libraries.",
+      "Category": "Content and Experience",
+      "Sub Category": "Design & Prototyping",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Primary workspace for UX design, interactive click-through prototypes, design tokens, and developer handoff across public web properties and campaign landing pages.",
+      "AI capabilities & use": "Built-in layer renaming, placeholder copy generation, and visual search are enabled for the design team. Adoption is steady for routine cleanup tasks.",
+      "Further leverage": "Connect token variables directly to the front-end repository to cut manual updates when spacing or color values change.",
+      "Problems/Gaps": "Viewer seat confusion occasionally delays feedback from marketing stakeholders who rarely open design files.",
+      "Owner/Point of Contact": "Nora Alvarez",
+      "IT Partner": "Marcus Vance",
+      "Verified": "Yes",
+      "Contract information": "2027-04-15",
+      "Notes": "Annual seat true-up happens in Q1."
+    },
+    {
+      "Tool": "Northstar CMS",
+      "Overview": "Enterprise web content management platform hosting public marketing sites, product pages, and regional campaign hubs.",
+      "Category": "Content and Experience",
+      "Sub Category": "Web Content Management",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Manages structured page templates, localization workflows, scheduled publishing, and reusable landing-page modules across three brand sites.",
+      "AI capabilities & use": "Editor assistant suggests metadata descriptions and alt-text drafts prior to human editorial review.",
+      "Further leverage": "Retire legacy free-form HTML blocks on older product pages so every page uses the current accessible component set.",
+      "Problems/Gaps": "Preview builds take 3 to 4 minutes during peak publishing windows, slowing rapid copy checks.",
+      "Owner/Point of Contact": "Evan Mercer; Claire Bennett",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2027-11-30",
+      "Notes": "Upgraded to version 11 in March; authoring permissions simplified."
+    },
+    {
+      "Tool": "Adobe Creative Cloud",
+      "Overview": "Desktop and cloud suite for illustration, photo editing, print production, motion graphics, and video post-production.",
+      "Category": "Content and Experience",
+      "Sub Category": "Creative Production",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Used daily by brand designers and video producers for campaign visuals, vector icons, PDF brochures, and social motion assets.",
+      "AI capabilities & use": "Generative image extension, background cleanup, and audio noise reduction are part of everyday production work.",
+      "Further leverage": "Standardize export presets and accessible PDF tagging checklists across external agency deliverables.",
+      "Problems/Gaps": "Full-suite licenses are assigned to several occasional reviewers who only need PDF commenting.",
+      "Owner/Point of Contact": "Owen Fletcher",
+      "IT Partner": "Marcus Vance",
+      "Verified": "Yes",
+      "Contract information": "2027-06-30",
+      "Notes": ""
+    },
+    {
+      "Tool": "DemoCraft",
+      "Overview": "Interactive product walkthrough platform for creating guided, browser-based sales and marketing demos without spinning up live sandbox environments.",
+      "Category": "Commerce and Sales",
+      "Sub Category": "Sales Enablement",
+      "AI": "",
+      "Status": "Active",
+      "Current uses": "Powers self-guided product tours on core product landing pages and tailored walkthroughs shared by account executives after discovery calls.",
+      "AI capabilities & use": "",
+      "Further leverage": "Create a small starter library of approved demo modules so regional marketers can assemble vertical-specific tours faster.",
+      "Problems/Gaps": "Major product UI refreshes require manual screen re-captures if underlying HTML structures change.",
+      "Owner/Point of Contact": "Tessa Morales",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-02-28",
+      "Notes": "Onboarded last year with custom workflow guidelines for sales and product marketing."
+    },
+    {
+      "Tool": "Lumen Research Assistant",
+      "Overview": "Internal AI workflow tool that indexes moderated usability transcripts and customer interview notes to surface recurring themes.",
+      "Category": "Data",
+      "Sub Category": "Customer & UX Research",
+      "AI": "AI-native",
+      "Status": "Pilot",
+      "Current uses": "Used by UX researchers and product marketers to group quotes, compare friction points across studies, and draft initial study summaries.",
+      "AI capabilities & use": "Retrieval-augmented summarization with citation links back to raw timestamps so researchers can verify every quote before sharing.",
+      "Further leverage": "Add tagging for product line and customer segment so historical studies are easier to cross-reference.",
+      "Problems/Gaps": "Audio transcription accuracy drops when recordings include multiple speakers in a conference room.",
+      "Owner/Point of Contact": "Nora Alvarez",
+      "IT Partner": "Devon Brooks",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": "60-day pilot across two UX and insights pods; tracking synthesis time saved."
+    },
+    {
+      "Tool": "MarketPulse Automation",
+      "Overview": "B2B marketing automation platform handling lead capture, nurture sequences, scoring rules, and CRM campaign sync.",
+      "Category": "Social and Relationships",
+      "Sub Category": "Marketing Automation & Email",
+      "AI": "AI add-on",
+      "Status": "Active",
+      "Current uses": "Runs automated onboarding emails, webinar invitations, form routing, and lead lifecycle scoring connected to the sales CRM.",
+      "AI capabilities & use": "Send-time optimization add-on is active for monthly newsletter sends; subject-line assistant is turned off pending brand review.",
+      "Further leverage": "Consolidate standalone event registration forms so engagement history writes to a single contact timeline.",
+      "Problems/Gaps": "Email template markup is brittle when edited outside the modular template builder, requiring QA checks across Outlook clients.",
+      "Owner/Point of Contact": "Lucas Grant; Rachel Kim",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2027-08-31",
+      "Notes": ""
+    },
+    {
+      "Tool": "Stratos CRM",
+      "Overview": "System of record for accounts, opportunities, pipeline stages, and customer relationship history across sales and account management.",
+      "Category": "Social and Relationships",
+      "Sub Category": "CRM",
+      "AI": "AI add-on",
+      "Status": "Active",
+      "Current uses": "Tracks marketing-sourced pipeline, campaign attribution touchpoints, and field sales follow-up queues.",
+      "AI capabilities & use": "Call summary add-on is licensed for the outbound sales group; marketing teams currently read summary fields only.",
+      "Further leverage": "Improve campaign member status hygiene so closed-loop reporting requires less spreadsheet cleanup.",
+      "Problems/Gaps": "Custom field sprawl makes building clean segment lists slower than it should be.",
+      "Owner/Point of Contact": "Lucas Grant",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2028-01-31",
+      "Notes": "Owned corporately by Revenue Operations; marketing maintains campaign and attribution objects."
+    },
+    {
+      "Tool": "Beacon Accessibility Monitor",
+      "Overview": "Automated WCAG scanning and accessibility monitoring tool covering public websites and staging environments.",
+      "Category": "Content and Experience",
+      "Sub Category": "Accessibility & QA",
+      "AI": "",
+      "Status": "Active",
+      "Current uses": "Runs weekly crawls for color contrast, missing form labels, heading order, and broken links across public web pages.",
+      "AI capabilities & use": "",
+      "Further leverage": "Trigger targeted scans automatically on staging URLs before major campaign launches.",
+      "Problems/Gaps": "Automated scans catch markup issues but still require manual keyboard and screen-reader testing for interactive widgets.",
+      "Owner/Point of Contact": "Evan Mercer",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-05-15",
+      "Notes": ""
+    },
+    {
+      "Tool": "Amplitude Analytics",
+      "Overview": "Event-based digital analytics platform tracking visitor journeys, conversion funnels, and feature interactions across web properties.",
+      "Category": "Data",
+      "Sub Category": "Web & Product Analytics",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Measures landing-page conversion rates, interactive calculator completion, navigation drop-off, and campaign cohort retention.",
+      "AI capabilities & use": "Automated anomaly alerts flag sudden drops in form submissions after releases.",
+      "Further leverage": "Align event naming conventions between marketing pages and the signed-in customer portal.",
+      "Problems/Gaps": "Ad-blocker traffic reduces client-side event capture by roughly 10 to 15 percent on technical audiences.",
+      "Owner/Point of Contact": "Trevor Hayes",
+      "IT Partner": "Devon Brooks",
+      "Verified": "Yes",
+      "Contract information": "2027-09-30",
+      "Notes": ""
+    },
+    {
+      "Tool": "Scribe Brand Copilot",
+      "Overview": "Generative writing workspace configured with terminology rules, tone guidelines, and approved product descriptions.",
+      "Category": "Content and Experience",
+      "Sub Category": "Content Marketing",
+      "AI": "AI-native",
+      "Status": "Pilot",
+      "Current uses": "Drafting social copy variants, webinar abstracts, and first-pass landing-page headlines for human editors to refine.",
+      "AI capabilities & use": "Checks drafts against banned buzzwords, reading-level targets, and required product disclaimers.",
+      "Further leverage": "Package reusable prompt templates for recurring quarterly release announcements.",
+      "Problems/Gaps": "Long-form technical articles still need substantial rewrite by subject-matter writers.",
+      "Owner/Point of Contact": "Claire Bennett",
+      "IT Partner": "Devon Brooks",
+      "Verified": "No",
+      "Contract information": "2026-12-31",
+      "Notes": "Evaluating renewal vs. consolidating into general enterprise AI seats."
+    },
+    {
+      "Tool": "Workstream PM",
+      "Overview": "Project intake, resource scheduling, and review-routing platform used by creative, content, and web production teams.",
+      "Category": "Management",
+      "Sub Category": "Projects & Workflow",
+      "AI": "",
+      "Status": "Active",
+      "Current uses": "Manages campaign intake briefs, milestone schedules, and stakeholder proofing approvals.",
+      "AI capabilities & use": "",
+      "Further leverage": "Simplify intake forms from 28 fields down to 10 core questions for small web update requests.",
+      "Problems/Gaps": "Teams frequently track day-to-day tasks in separate boards, leaving status fields stale until weekly check-ins.",
+      "Owner/Point of Contact": "Rachel Kim",
+      "IT Partner": "Marcus Vance",
+      "Verified": "Yes",
+      "Contract information": "2027-12-31",
+      "Notes": ""
+    },
+    {
+      "Tool": "Linear",
+      "Overview": "Issue tracking and sprint planning tool focused on fast keyboard workflows and Git integration.",
+      "Category": "Management",
+      "Sub Category": "Projects & Workflow",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Used by the front-end architecture and design systems squad to track component bugs, accessibility fixes, and release cycles.",
+      "AI capabilities & use": "Duplicate-issue detection helps triage incoming bug reports from content authors.",
+      "Further leverage": "",
+      "Problems/Gaps": "Separate from Workstream PM, so cross-team campaign dependencies have to be linked manually.",
+      "Owner/Point of Contact": "Evan Mercer",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "Miro",
+      "Overview": "Online collaborative whiteboard for journey mapping, workshop facilitation, and early architecture diagrams.",
+      "Category": "Management",
+      "Sub Category": "Collaboration",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Used during remote discovery sessions, retrospective clustering, and service-blueprint workshops.",
+      "AI capabilities & use": "Sticky-note clustering is occasionally used after large group workshops; most boards remain manual.",
+      "Further leverage": "Archive inactive boards older than 18 months to make active team spaces easier to find.",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "Nora Alvarez",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-03-31",
+      "Notes": ""
+    },
+    {
+      "Tool": "Vimeo Enterprise",
+      "Overview": "Video hosting, streaming, and embed player platform for product explainers, customer stories, and recorded webinars.",
+      "Category": "Content and Experience",
+      "Sub Category": "Video & Media",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Hosts embedded marketing videos with custom brand player controls, chapters, and closed-caption tracks.",
+      "AI capabilities & use": "Auto-generates initial caption files and chapter timestamps, which producers verify before publishing.",
+      "Further leverage": "Pass video milestone events consistently into Amplitude Analytics across all landing pages.",
+      "Problems/Gaps": "Older embedded videos on blog posts lack chapter markers and updated thumbnail frames.",
+      "Owner/Point of Contact": "Owen Fletcher",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-07-15",
+      "Notes": ""
+    },
+    {
+      "Tool": "OptimaXP",
+      "Overview": "Client- and edge-side A/B testing and feature experimentation tool for high-traffic landing pages.",
+      "Category": "Content and Experience",
+      "Sub Category": "Optimization & Personalization",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Runs headline, CTA placement, and form-length experiments on top acquisition pages.",
+      "AI capabilities & use": "Traffic allocation suggestions are available but tests currently run fixed 50/50 splits for clean statistical reads.",
+      "Further leverage": "Move recurring experiments to edge delivery to eliminate any client-side layout flicker.",
+      "Problems/Gaps": "Lower-traffic vertical pages take 5 to 6 weeks to reach statistical significance.",
+      "Owner/Point of Contact": "Trevor Hayes",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2027-10-01",
+      "Notes": ""
+    },
+    {
+      "Tool": "SignalBase ABM",
+      "Overview": "Account-based marketing and intent platform identifying target company engagement and orchestrating display campaigns.",
+      "Category": "Advertising and Promotion",
+      "Sub Category": "Account-Based Marketing",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Surfaces in-market target accounts for enterprise sales pods and serves account-targeted display ads.",
+      "AI capabilities & use": "Predictive account intent scoring combines third-party topic research with first-party site visits.",
+      "Further leverage": "Tighten alerting thresholds so sales reps only get notified when multiple buying-group signals appear.",
+      "Problems/Gaps": "Account-to-domain matching requires quarterly cleanup for parent/subsidiary companies.",
+      "Owner/Point of Contact": "Sonia Park",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2027-06-15",
+      "Notes": ""
+    },
+    {
+      "Tool": "SearchPulse SEO",
+      "Overview": "Technical SEO crawler, keyword rank tracker, and content gap analysis suite.",
+      "Category": "Advertising and Promotion",
+      "Sub Category": "Search & SEO",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Tracks organic search visibility, structured-data health, redirect chains, and topic coverage across documentation and marketing pages.",
+      "AI capabilities & use": "Clusters related search queries when planning new educational guides.",
+      "Further leverage": "Monitor how product documentation surfaces inside AI answer engines alongside traditional organic rankings.",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "Claire Bennett",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "Sprout Social",
+      "Overview": "Social media publishing, scheduling, community inbox, and engagement reporting platform.",
+      "Category": "Social and Relationships",
+      "Sub Category": "Social Media Management",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Schedules organic brand posts across LinkedIn and YouTube and tracks share-of-voice mentions.",
+      "AI capabilities & use": "Optimal send-time suggestions are used for weekday publishing slots.",
+      "Further leverage": "",
+      "Problems/Gaps": "Employee advocacy add-on saw low repeat usage after launch and was dropped at last renewal.",
+      "Owner/Point of Contact": "Elena Vance",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-05-01",
+      "Notes": ""
+    },
+    {
+      "Tool": "EventStage Live",
+      "Overview": "Virtual webinar and digital event hosting platform with registration sync, Q&A moderation, and on-demand replay pages.",
+      "Category": "Social and Relationships",
+      "Sub Category": "Events & Webinars",
+      "AI": "AI add-on",
+      "Status": "Active",
+      "Current uses": "Hosts monthly customer workshops and quarterly product release briefings.",
+      "AI capabilities & use": "Optional recap add-on extracts highlight clips and Q&A summaries for follow-up emails.",
+      "Further leverage": "Standardize post-event replay page templates inside Northstar CMS instead of linking to external microsites.",
+      "Problems/Gaps": "Attendee attendance duration sometimes syncs to MarketPulse with a 2-hour delay.",
+      "Owner/Point of Contact": "Paige Sullivan",
+      "IT Partner": "",
+      "Verified": "No",
+      "Contract information": "2027-03-15",
+      "Notes": ""
+    },
+    {
+      "Tool": "Claude Enterprise",
+      "Overview": "General-purpose frontier AI assistant and coding workflow tool used for analysis, prototyping, and structured document work.",
+      "Category": "Content and Experience",
+      "Sub Category": "AI Assistants & Agents",
+      "AI": "AI-native",
+      "Status": "Pilot",
+      "Current uses": "Cross-team pilot testing interactive UI prototyping, research synthesis, content auditing, and workflow documentation.",
+      "AI capabilities & use": "Projects and custom instructions hold shared style rules, component conventions, and evaluation rubrics.",
+      "Further leverage": "Document proven repeatable workflows into a shared internal playbook for non-technical teams.",
+      "Problems/Gaps": "Seat allocation is capped during the pilot evaluation window.",
+      "Owner/Point of Contact": "Evan Mercer; Trevor Hayes",
+      "IT Partner": "Devon Brooks",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": "Pilot findings and baseline maturity metrics collected across four participating teams."
+    },
+    {
+      "Tool": "SchemaSync Agent",
+      "Overview": "Internal script and LLM check that audits structured JSON-LD metadata and OpenGraph tags on staged marketing pages.",
+      "Category": "Content and Experience",
+      "Sub Category": "Accessibility & QA",
+      "AI": "AI-native",
+      "Status": "In development",
+      "Current uses": "Running in staging against new product launch pages to flag missing metadata or mismatched canonical URLs.",
+      "AI capabilities & use": "Suggests accurate page summaries and schema properties from rendered page headings and copy.",
+      "Further leverage": "Add automated check into the CMS pre-publish checklist once false positives are tuned down.",
+      "Problems/Gaps": "Needs clear ownership handoff between web engineering and SEO before full rollout.",
+      "Owner/Point of Contact": "Evan Mercer",
+      "IT Partner": "Devon Brooks",
+      "Verified": "No",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "Snowflake Data Cloud",
+      "Overview": "Central cloud data warehouse unifying product usage, billing, CRM, and marketing attribution datasets.",
+      "Category": "Data",
+      "Sub Category": "Data Warehouse & BI",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Feeds executive pipeline dashboards, multi-touch attribution models, and regional funnel reporting.",
+      "AI capabilities & use": "SQL copilot features are enabled for data analysts; business users consume curated BI views.",
+      "Further leverage": "Expose clean self-serve views for campaign ROI without requiring ad-hoc analyst tickets.",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "Trevor Hayes",
+      "IT Partner": "Devon Brooks",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": "Enterprise platform managed by Data Engineering."
+    },
+    {
+      "Tool": "Tableau",
+      "Overview": "Visual business intelligence platform used to publish executive and operational performance dashboards.",
+      "Category": "Data",
+      "Sub Category": "Data Warehouse & BI",
+      "AI": "",
+      "Status": "Active",
+      "Current uses": "Weekly funnel health, paid media spend pacing, and regional pipeline contribution views.",
+      "AI capabilities & use": "",
+      "Further leverage": "Retire 12 legacy dashboards that haven't been viewed in the past 90 days.",
+      "Problems/Gaps": "Mobile layout rendering is cramped on wide comparison tables.",
+      "Owner/Point of Contact": "Trevor Hayes",
+      "IT Partner": "Devon Brooks",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "RelayFlow Orchestrator",
+      "Overview": "No-code webhook and API automation service connecting forms, Slack notifications, and spreadsheet logs.",
+      "Category": "Management",
+      "Sub Category": "Integration & Automation",
+      "AI": "AI-enabled",
+      "Status": "Exploring",
+      "Current uses": "Being evaluated for lightweight operational automations where custom engineering middleware is overkill.",
+      "AI capabilities & use": "Natural-language workflow builder and field-mapping assistant tested in sandbox.",
+      "Further leverage": "",
+      "Problems/Gaps": "Security review requires strict scoping so customer PII never passes through unapproved connectors.",
+      "Owner/Point of Contact": "Rachel Kim",
+      "IT Partner": "Marcus Vance",
+      "Verified": "No",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "AdStream DSP",
+      "Overview": "Programmatic display and paid social campaign bidding manager.",
+      "Category": "Advertising and Promotion",
+      "Sub Category": "Paid Media",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Manages retargeting budgets, creative rotation, and audience exclusions across paid channels.",
+      "AI capabilities & use": "Automated bid pacing adjusts daily spend across ad sets based on cost-per-qualified-visit.",
+      "Further leverage": "",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "Sonia Park",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "2027-01-31",
+      "Notes": ""
+    },
+    {
+      "Tool": "Drift Chat",
+      "Overview": "Conversational live chat and automated routing widget previously embedded on pricing and contact pages.",
+      "Category": "Commerce and Sales",
+      "Sub Category": "Conversational Marketing",
+      "AI": "AI-enabled",
+      "Status": "Retired",
+      "Current uses": "",
+      "AI capabilities & use": "",
+      "Further leverage": "",
+      "Problems/Gaps": "High cost per qualified meeting and slow SDR response coverage outside East Coast hours led to retirement.",
+      "Owner/Point of Contact": "Tessa Morales",
+      "IT Partner": "",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": "Replaced by simplified high-intent scheduling forms in Q2."
+    },
+    {
+      "Tool": "VoiceCast Studio",
+      "Overview": "Synthetic voiceover generator bundled with an existing video editing license.",
+      "Category": "Content and Experience",
+      "Sub Category": "Video & Media",
+      "AI": "AI-native",
+      "Status": "Not enabled",
+      "Current uses": "",
+      "AI capabilities & use": "Available in enterprise tier, kept disabled while brand guidelines prohibit synthetic voice on customer-facing videos.",
+      "Further leverage": "Could be revisited strictly for internal rough-cut animatics before recording human voice talent.",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "Owen Fletcher",
+      "IT Partner": "Marcus Vance",
+      "Verified": "Yes",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "SurveySpark",
+      "Overview": "Lightweight customer micro-survey and post-webinar feedback form tool.",
+      "Category": "Data",
+      "Sub Category": "Customer & UX Research",
+      "AI": "",
+      "Status": "Active",
+      "Current uses": "",
+      "AI capabilities & use": "",
+      "Further leverage": "",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "",
+      "IT Partner": "",
+      "Verified": "No",
+      "Contract information": "",
+      "Notes": ""
+    },
+    {
+      "Tool": "AssetVault DAM",
+      "Overview": "Central digital asset management library storing approved logos, photography, brand guidelines, and campaign kits.",
+      "Category": "Content and Experience",
+      "Sub Category": "Digital Asset Management",
+      "AI": "AI-enabled",
+      "Status": "Active",
+      "Current uses": "Distributes approved brand assets and partner co-marketing kits to internal teams and external agencies.",
+      "AI capabilities & use": "Auto-tags uploaded photography by subject and dominant color to speed up keyword search.",
+      "Further leverage": "Enforce expiration dates on licensed stock photography so expired assets auto-archive.",
+      "Problems/Gaps": "Upload metadata still varies by team when bulk-importing event photos.",
+      "Owner/Point of Contact": "Owen Fletcher",
+      "IT Partner": "Priya Nair",
+      "Verified": "Yes",
+      "Contract information": "2027-09-01",
+      "Notes": ""
+    },
+    {
+      "Tool": "PartnerPortal PRM",
+      "Overview": "Channel partner portal for deal registration, co-branded collateral downloads, and enablement guides.",
+      "Category": "Commerce and Sales",
+      "Sub Category": "Channel & Partner Marketing",
+      "AI": "",
+      "Status": "",
+      "Current uses": "",
+      "AI capabilities & use": "",
+      "Further leverage": "",
+      "Problems/Gaps": "",
+      "Owner/Point of Contact": "",
+      "IT Partner": "",
+      "Verified": "No",
+      "Contract information": "",
+      "Notes": ""
+    }
+  ]
+}
+</script>
+
+<script id="inventoryLogic">
+    // Inventory logic: data adapter, filters, counts, sorting and URL state.
+    // No DOM access here, so tests/inventory.test.mjs can run it in Node.
+    const InventoryLogic = (() => {
+        // The inventory-sync script reads these two lists to check the page against its config.
+        const DETAIL_FIELDS = ['Overview', 'Current uses', 'Current usage', 'AI capabilities & use', 'Further leverage', 'Problems/Gaps', 'Contract information', 'Notes'];
+        const hiddenFields = new Set([...DETAIL_FIELDS, 'Verified', 'AI', 'Status']);
+
+        // "Suggest an update" address.
+        const CONTACT_EMAIL = 'inventory-demo@example.com';
+
+        // Hover definitions in the tool panel. PLACEHOLDER WORDING: replace with approved text.
+        const DEFINITIONS = {
+            ai: {
+                native: 'AI is the core product.',
+                enabled: 'Existing tool with AI features licensed or in active use.',
+                addon: 'Separately licensed AI plugin or feature on a host tool.'
+            },
+            status: {
+                'Active': 'In regular use.',
+                'In development': 'Being built or configured.',
+                'Pilot': 'In a limited trial.',
+                'Exploring': 'Being evaluated, not yet adopted.',
+                'Not enabled': 'Available to us, but switched off.',
+                'Retired': 'No longer in use.',
+                'Not set': 'No status recorded in the workbook yet.'
+            }
+        };
+
+        // Display order. Tools with a blank Status show as "Not set".
+        const STATUSES = ['Active', 'In development', 'Pilot', 'Exploring', 'Not enabled', 'Retired', 'Not set'];
+        const NOT_SET = 'Not set';
+        const AI_KEYS = ['native', 'enabled', 'addon', 'none'];
+        const AI_LABELS = { native: 'AI-native', enabled: 'AI-enabled', addon: 'AI add-on', none: 'No AI' };
+        const AI_FROM_SOURCE = { 'AI-native': 'native', 'AI-enabled': 'enabled', 'AI add-on': 'addon' };
+        const UNASSIGNED = '__unassigned';
+
+        const DEFAULT_STATE = { q: '', cat: '', sub: '', status: '', ai: '', owner: '', sort: 'name', dir: 'asc', group: '', tool: '' };
+        const SORTS = ['name', 'category', 'owner'];
+        const GROUPS = ['', 'cat', 'status'];
+        const DETAIL_MAP = [
+            ['overview', ['Overview']],
+            ['uses', ['Current uses', 'Current usage']],
+            ['ai', ['AI capabilities & use']],
+            ['leverage', ['Further leverage']],
+            ['gaps', ['Problems/Gaps']],
+            ['contract', ['Contract information']],
+            ['notes', ['Notes']]
+        ];
+
+        function slug(value) {
+            return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+
+        function clean(value) {
+            return String(value == null ? '' : value).trim();
+        }
+
+        function splitList(value) {
+            return clean(value).split(';').map((part) => part.trim()).filter(Boolean);
+        }
+
+        const byName = (a, b) => a.name.localeCompare(b.name);
+
+        // The only function that knows the workbook's column names.
+        function normalize(payload) {
+            const rows = payload && Array.isArray(payload.rows) ? payload.rows : [];
+            const categories = new Map();
+            const subCategories = new Map();
+            const ids = new Set();
+            const tools = [];
+
+            rows.forEach((row) => {
+                const name = clean(row && row['Tool']);
+                if (!name) {
+                    return;
+                }
+                const base = slug(name) || 'tool';
+                let id = base;
+                for (let n = 2; ids.has(id); n += 1) {
+                    id = base + '-' + n;
+                }
+                ids.add(id);
+
+                const catName = clean(row['Category']) || 'Uncategorized';
+                const catKey = slug(catName);
+                if (!categories.has(catKey)) {
+                    categories.set(catKey, { key: catKey, name: catName });
+                }
+                // The sync script guarantees each sub category has one category, so the first one seen wins.
+                const subName = clean(row['Sub Category']) || 'Uncategorized';
+                const subKey = slug(subName);
+                if (!subCategories.has(subKey)) {
+                    subCategories.set(subKey, { key: subKey, name: subName, category: catKey });
+                }
+
+                const detail = {};
+                DETAIL_MAP.forEach(([field, columns]) => {
+                    const value = columns.map((column) => clean(row[column])).find(Boolean);
+                    if (value) {
+                        detail[field] = value;
+                    }
+                });
+                const rawStatus = clean(row['Status']);
+                const tool = {
+                    id,
+                    name,
+                    category: categories.get(catKey),
+                    subCategory: subCategories.get(subKey),
+                    owners: splitList(row['Owner/Point of Contact']),
+                    itPartners: splitList(row['IT Partner']),
+                    ai: AI_FROM_SOURCE[clean(row['AI'])] || '',
+                    status: STATUSES.includes(rawStatus) ? rawStatus : NOT_SET,
+                    detail: Object.keys(detail).length ? detail : null
+                };
+                tool.search = [
+                    tool.name, tool.category.name, tool.subCategory.name, tool.owners.join(' '), tool.itPartners.join(' '),
+                    tool.ai ? AI_LABELS[tool.ai] : '', tool.status, ...Object.values(detail)
+                ].join(' ').toLowerCase();
+                tools.push(tool);
+            });
+
+            return {
+                tools,
+                categories: [...categories.values()].sort(byName),
+                subCategories: [...subCategories.values()].sort(byName),
+                owners: [...new Set(tools.flatMap((tool) => tool.owners))].sort((a, b) => a.localeCompare(b))
+            };
+        }
+
+        function matches(tool, state) {
+            const q = state.q.trim().toLowerCase();
+            if (q && !tool.search.includes(q)) {
+                return false;
+            }
+            if (state.cat && tool.category.key !== state.cat) {
+                return false;
+            }
+            if (state.sub && tool.subCategory.key !== state.sub) {
+                return false;
+            }
+            if (state.status && tool.status !== state.status) {
+                return false;
+            }
+            if (state.ai === 'none' ? tool.ai : state.ai && tool.ai !== state.ai) {
+                return false;
+            }
+            if (state.owner === UNASSIGNED ? tool.owners.length : state.owner && !tool.owners.includes(state.owner)) {
+                return false;
+            }
+            return true;
+        }
+
+        // Never pass matches straight to Array.filter: it would receive the index as the state.
+        function filterTools(tools, state) {
+            return tools.filter((tool) => matches(tool, state));
+        }
+
+        function without(state, keys) {
+            const next = { ...state };
+            keys.forEach((key) => {
+                next[key] = '';
+            });
+            return next;
+        }
+
+        function countBy(tools, keyFn) {
+            const counts = {};
+            tools.forEach((tool) => {
+                const key = keyFn(tool);
+                counts[key] = (counts[key] || 0) + 1;
+            });
+            return counts;
+        }
+
+        // Summary counts. Each group ignores its own filter but respects the others, so a
+        // selection can be switched without clearing it first. Categories ignore both the
+        // category and sub category filters; sub categories ignore only their own.
+        function summaryCounts(tools, state) {
+            const results = filterTools(tools, state);
+            const aiScope = filterTools(tools, without(state, ['ai']));
+            const statusScope = filterTools(tools, without(state, ['status']));
+            const catScope = filterTools(tools, without(state, ['cat', 'sub']));
+            const subScope = filterTools(tools, without(state, ['sub']));
+            const ai = countBy(aiScope, (tool) => tool.ai || 'none');
+            const categories = {};
+            catScope.forEach((tool) => {
+                const entry = categories[tool.category.key] || (categories[tool.category.key] = { total: 0, ai: 0 });
+                entry.total += 1;
+                entry.ai += tool.ai ? 1 : 0;
+            });
+            return {
+                results: {
+                    total: results.length,
+                    ai: results.filter((tool) => tool.ai).length,
+                    categories: new Set(results.map((tool) => tool.category.key)).size
+                },
+                aiScope: aiScope.length,
+                ai: Object.fromEntries(AI_KEYS.map((key) => [key, ai[key] || 0])),
+                status: Object.fromEntries(STATUSES.map((status) => [status, statusScope.filter((tool) => tool.status === status).length])),
+                categories,
+                subCategories: countBy(subScope, (tool) => tool.subCategory.key)
+            };
+        }
+
+        // Fixed order and bar scale from the full inventory, so nothing moves while filtering.
+        function rankings(model) {
+            const catCounts = countBy(model.tools, (tool) => tool.category.key);
+            const subCounts = countBy(model.tools, (tool) => tool.subCategory.key);
+            const rank = (counts) => (a, b) => (counts[b.key] || 0) - (counts[a.key] || 0) || a.name.localeCompare(b.name);
+            return {
+                categories: [...model.categories].sort(rank(catCounts)).map((cat) => cat.key),
+                subCategories: [...model.subCategories].sort(rank(subCounts)).map((sub) => sub.key),
+                categoryMax: Math.max(0, ...Object.values(catCounts))
+            };
+        }
+
+        function parentOf(model, subKey) {
+            const sub = model.subCategories.find((item) => item.key === subKey);
+            return sub ? sub.category : '';
+        }
+
+        // Set one filter. A sub category never sets the category; choosing a category that
+        // isn't the sub category's parent clears the sub category; clearing a category keeps it.
+        function withFilter(state, key, value, model) {
+            const next = { ...state, [key]: value };
+            if (key === 'cat' && value && next.sub && parentOf(model, next.sub) !== value) {
+                next.sub = '';
+            }
+            return next;
+        }
+
+        // Summary buttons: selecting the current value again clears it.
+        function toggleFilter(state, key, value, model) {
+            return withFilter(state, key, state[key] === value ? '' : value, model);
+        }
+
+        function clearFilters(state) {
+            return without(state, ['q', 'cat', 'sub', 'status', 'ai', 'owner']);
+        }
+
+        // The category and sub category count as one filter.
+        function activeCount(state) {
+            return [state.q.trim(), state.cat || state.sub, state.status, state.ai, state.owner].filter(Boolean).length;
+        }
+
+        function groupOf(tool, group) {
+            if (group === 'cat') {
+                return { key: tool.category.key, label: tool.category.name, order: tool.category.name.toLowerCase() };
+            }
+            if (group === 'status') {
+                return { key: slug(tool.status), label: tool.status, order: String(STATUSES.indexOf(tool.status)).padStart(2, '0') };
+            }
+            return null;
+        }
+
+        const SORT_KEYS = {
+            name: (tool) => tool.name.toLowerCase(),
+            category: (tool) => (tool.category.name + '|' + tool.subCategory.name).toLowerCase(),
+            owner: (tool) => (tool.owners[0] || '').toLowerCase()
+        };
+
+        function compareTools(a, b, state) {
+            if (state.group) {
+                const order = groupOf(a, state.group).order.localeCompare(groupOf(b, state.group).order);
+                if (order) {
+                    return order;
+                }
+            }
+            const keyFn = SORT_KEYS[state.sort] || SORT_KEYS.name;
+            const x = keyFn(a);
+            const y = keyFn(b);
+            // Unassigned owners sort last in both directions.
+            if (state.sort === 'owner' && (!x || !y) && x !== y) {
+                return x ? -1 : 1;
+            }
+            const result = x.localeCompare(y);
+            return (state.dir === 'desc' ? -result : result) || a.name.localeCompare(b.name);
+        }
+
+        function sortTools(tools, state) {
+            return [...tools].sort((a, b) => compareTools(a, b, state));
+        }
+
+        // Drop values that don't exist in the inventory, such as an unknown tool id.
+        function sanitize(state, model) {
+            const next = { ...DEFAULT_STATE, ...state };
+            const has = (list, value) => list.some((item) => item.key === value);
+            if (next.cat && !has(model.categories, next.cat)) next.cat = '';
+            if (next.sub && !has(model.subCategories, next.sub)) next.sub = '';
+            if (next.cat && next.sub && parentOf(model, next.sub) !== next.cat) next.sub = '';
+            if (next.status && !STATUSES.includes(next.status)) next.status = '';
+            if (next.ai && !AI_KEYS.includes(next.ai)) next.ai = '';
+            if (next.owner && next.owner !== UNASSIGNED && !model.owners.includes(next.owner)) next.owner = '';
+            if (!SORTS.includes(next.sort)) next.sort = DEFAULT_STATE.sort;
+            if (next.dir !== 'asc' && next.dir !== 'desc') next.dir = DEFAULT_STATE.dir;
+            if (!GROUPS.includes(next.group)) next.group = DEFAULT_STATE.group;
+            if (next.tool && !model.tools.some((tool) => tool.id === next.tool)) next.tool = '';
+            return next;
+        }
+
+        // Reads the query string. Links from the previous page used display names and the
+        // parameters category and subcategory; those are translated (legacy: true).
+        function parseQuery(search, model) {
+            const params = new URLSearchParams(search);
+            let legacy = false;
+            [['category', 'cat'], ['subcategory', 'sub']].forEach(([oldName, newName]) => {
+                if (params.has(oldName)) {
+                    legacy = true;
+                    if (!params.has(newName)) {
+                        params.set(newName, slug(params.get(oldName)));
+                    }
+                    params.delete(oldName);
+                }
+            });
+            const ai = params.get('ai');
+            if (ai && AI_FROM_SOURCE[ai]) {
+                legacy = true;
+                params.set('ai', AI_FROM_SOURCE[ai]);
+            } else if (ai === 'any') {
+                legacy = true;
+            }
+            const state = { ...DEFAULT_STATE };
+            Object.keys(DEFAULT_STATE).forEach((key) => {
+                if (params.has(key)) {
+                    state[key] = params.get(key);
+                }
+            });
+            return { state: sanitize(state, model), legacy };
+        }
+
+        // Query string for a state, with defaults omitted.
+        function toQuery(state) {
+            const params = new URLSearchParams();
+            Object.keys(DEFAULT_STATE).forEach((key) => {
+                const value = key === 'q' ? state.q.trim() : state[key];
+                if (value && value !== DEFAULT_STATE[key]) {
+                    params.set(key, value);
+                }
+            });
+            const query = params.toString();
+            return query ? '?' + query : '';
+        }
+
+        return {
+            DETAIL_FIELDS, hiddenFields, CONTACT_EMAIL, DEFINITIONS, STATUSES, NOT_SET, AI_KEYS, AI_LABELS, UNASSIGNED, DEFAULT_STATE,
+            slug, normalize, matches, filterTools, summaryCounts, rankings, parentOf, withFilter, toggleFilter, clearFilters,
+            activeCount, groupOf, compareTools, sortTools, sanitize, parseQuery, toQuery
+        };
+    })();
+</script>
+
+<script>
+    const L = InventoryLogic;
+    const model = L.normalize(JSON.parse(document.getElementById('inventoryData').textContent));
+
+    const STATUS_COLORS = {
+        'Active': '--s-active',
+        'In development': '--s-dev',
+        'Pilot': '--s-pilot',
+        'Exploring': '--s-explore',
+        'Not enabled': '--s-off',
+        'Retired': '--s-retired',
+        'Not set': '--s-unset'
+    };
+    const PALE_STATUSES = new Set(['Pilot', 'Exploring', 'Not enabled']);
+    const dotClass = (status) => 'inv-dot' + (status === L.NOT_SET ? ' is-unset' : PALE_STATUSES.has(status) ? ' is-pale' : '');
+    const SPARK = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1.5c.5 3.6 2 5.1 5.6 5.6-3.6.5-5.1 2-5.6 5.6-.5-3.6-2-5.1-5.6-5.6C5 6.6 6.5 5.1 7 1.5z"/><path d="M12.6 10.2c.2 1.3.7 1.8 2 2-1.3.2-1.8.7-2 2-.2-1.3-.7-1.8-2-2 1.3-.2 1.8-.7 2-2z"/></svg>';
+    const COLUMNS = [['name', 'Tool'], ['category', 'Category'], ['owner', 'Owner']];
+
+    const ui = {
+        split: document.getElementById('invSplit'),
+        table: document.getElementById('inventoryTable'),
+        search: document.getElementById('searchInput'),
+        owner: document.getElementById('ownerFilter'),
+        cat: document.getElementById('categoryFilter'),
+        status: document.getElementById('statusFilter'),
+        ai: document.getElementById('aiFilter'),
+        clearAll: document.getElementById('clearAll'),
+        count: document.getElementById('resultCount'),
+        panel: document.getElementById('invPanel'),
+        panelContent: document.getElementById('panelContent'),
+        scrim: document.getElementById('invScrim')
+    };
+
+    let state = { ...L.DEFAULT_STATE };
+    let results = [];
+    let collapsedGroups = new Set();
+    let renderedTool = null;
+    let panelMode = '';
+    let showAllSubs = false;
+    let inlineOpen = false;
+    // Fixed order and bar scale from the full inventory, so nothing moves while filtering.
+    const ranks = L.rankings(model);
+    const AI_SWATCH = { native: 'var(--ai-native)', enabled: 'var(--ai-enabled)', addon: 'var(--ai-addon)', none: '#9aa6c0' };
+
+    const esc = (value) => String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const people = (list) => list.length ? esc(list.join(', ')) : '<span class="inv-unassigned">Unassigned</span>';
+    const aiIcon = (tool) => tool.ai
+        ? '<span class="inv-ai is-' + tool.ai + '" role="img" aria-label="' + L.AI_LABELS[tool.ai] + '" title="' + L.AI_LABELS[tool.ai] + '">' + SPARK + '</span>'
+        : '';
+    const statusDot = (tool) => '<span class="' + dotClass(tool.status) + '" role="img" aria-label="Status: ' + tool.status
+        + '" title="' + tool.status + '" style="--dot: var(' + STATUS_COLORS[tool.status] + ')"></span>';
+    const urlFor = (next) => window.location.pathname + L.toQuery(next) + window.location.hash;
+    const currentUrl = () => window.location.pathname + window.location.search + window.location.hash;
+    const scopeText = () => results.length === model.tools.length
+        ? 'All ' + model.tools.length + ' tools'
+        : results.length + ' of ' + model.tools.length + ' tools match your filters';
+
+    /* ---------- state changes ---------- */
+
+    // Filter, sort and group changes replace the history entry; opening or closing a tool adds one.
+    function commit(next, mode) {
+        const previous = state;
+        state = next;
+        const url = urlFor(state);
+        if (url !== currentUrl()) {
+            window.history[mode === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+        }
+        render(previous);
+    }
+
+    function render(previous) {
+        const onlyToolChanged = previous && Object.keys(L.DEFAULT_STATE).every((key) => key === 'tool' || previous[key] === state[key]);
+        if (!onlyToolChanged) {
+            renderList();
+        }
+        // Selecting a tool never rebuilds the table, so text selection and scroll survive.
+        markSelectedRow();
+        renderPanel();
+        if (previous && state.tool && state.tool !== previous.tool) {
+            document.getElementById('panelTitle').focus();
+            const row = ui.table.querySelector('tr.is-selected');
+            if (row) {
+                row.scrollIntoView({ block: 'nearest' });
+            }
+        } else if (previous && !state.tool && previous.tool) {
+            const link = ui.table.querySelector('tr[data-id="' + previous.tool + '"] .inv-name');
+            (link || ui.search).focus();
+        }
+    }
+
+    function openTool(id) {
+        commit({ ...state, tool: id }, 'push');
+    }
+
+    function closeTool() {
+        if (state.tool) {
+            commit({ ...state, tool: '' }, 'push');
+        }
+    }
+
+    /* ---------- list ---------- */
+
+    function renderList() {
+        results = L.sortTools(L.filterTools(model.tools, state), state);
+        renderControls();
+        renderTable();
+        renderInlineSummary();
+        ui.count.textContent = 'Showing ' + results.length + ' of ' + model.tools.length + ' tools';
+    }
+
+    function renderControls() {
+        if (ui.search.value !== state.q) {
+            ui.search.value = state.q;
+        }
+        [['owner', ui.owner], ['cat', ui.cat], ['status', ui.status], ['ai', ui.ai]].forEach(([key, el]) => {
+            el.value = state[key];
+        });
+        [['q', ui.search], ['owner', ui.owner], ['cat', ui.cat], ['status', ui.status], ['ai', ui.ai]].forEach(([key, el]) => {
+            el.classList.toggle('is-active', Boolean(state[key].trim()));
+        });
+        // The clear button keeps its space and is only hidden, so nothing shifts.
+        const active = L.activeCount(state);
+        const label = 'Clear all filters (' + active + ')';
+        ui.clearAll.style.visibility = active ? 'visible' : 'hidden';
+        ui.clearAll.setAttribute('aria-label', label);
+        ui.clearAll.title = label;
+        ui.clearAll.querySelector('.inv-clear-count').textContent = active;
+        document.querySelectorAll('[data-group]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.group === state.group));
+        });
+    }
+
+    function renderTable() {
+        let html = '<thead><tr>' + COLUMNS.map(([key, label]) => {
+            const sorted = state.sort === key;
+            const ariaSort = sorted ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+            const arrow = sorted ? (state.dir === 'asc' ? '▲' : '▼') : '';
+            return '<th class="inv-col-' + key + '" scope="col" aria-sort="' + ariaSort + '"><button type="button" class="inv-sort" data-sort="' + key + '">'
+                + label + '<span class="inv-sort-arrow" aria-hidden="true">' + arrow + '</span></button></th>';
+        }).join('') + '</tr></thead><tbody>';
+
+        if (!results.length) {
+            html += '<tr><td colspan="3"><div class="inv-empty">No tools match these filters. <button type="button" class="inv-btn" data-clear>Clear all filters</button></div></td></tr>';
+        }
+
+        const groupCounts = {};
+        if (state.group) {
+            results.forEach((tool) => {
+                const key = L.groupOf(tool, state.group).key;
+                groupCounts[key] = (groupCounts[key] || 0) + 1;
+            });
+        }
+        let lastGroup = null;
+        let hidden = false;
+        results.forEach((tool) => {
+            if (state.group) {
+                const group = L.groupOf(tool, state.group);
+                if (group.key !== lastGroup) {
+                    const open = !collapsedGroups.has(group.key);
+                    html += '<tr class="inv-group"><td colspan="3"><button type="button" class="inv-group-btn" data-group-key="' + esc(group.key) + '" aria-expanded="' + open + '">'
+                        + '<span class="inv-chevron" aria-hidden="true"></span>' + esc(group.label) + ' <span class="inv-group-count">(' + groupCounts[group.key] + ')</span></button></td></tr>';
+                    lastGroup = group.key;
+                    hidden = !open;
+                }
+                if (hidden) {
+                    return;
+                }
+            }
+            // The AI icon sits inside the link after a no-break space; only the name text underlines.
+            html += '<tr data-id="' + tool.id + '">'
+                + '<td class="inv-col-name"><div class="inv-tool">' + statusDot(tool)
+                + '<div class="inv-tool-main"><a class="inv-name" href="' + esc(urlFor({ ...state, tool: tool.id })) + '"><span class="inv-name-text">' + esc(tool.name) + '</span>'
+                + (tool.ai ? '&nbsp;' + aiIcon(tool) : '') + '</a>'
+                + '<div class="inv-mini"><span>' + esc(tool.category.name) + '</span><span class="inv-mini-owner"> · ' + people(tool.owners) + '</span></div></div></div></td>'
+                + '<td class="inv-col-category">' + esc(tool.category.name) + '<div class="inv-sub">' + esc(tool.subCategory.name) + '</div></td>'
+                + '<td class="inv-col-owner">' + people(tool.owners) + '</td></tr>';
+        });
+        ui.table.innerHTML = html + '</tbody>';
+    }
+
+    function markSelectedRow() {
+        ui.table.querySelectorAll('tr.is-selected').forEach((row) => {
+            row.classList.remove('is-selected');
+            row.querySelector('.inv-name').removeAttribute('aria-current');
+        });
+        const row = state.tool && ui.table.querySelector('tr[data-id="' + state.tool + '"]');
+        if (row) {
+            row.classList.add('is-selected');
+            row.querySelector('.inv-name').setAttribute('aria-current', 'true');
+        }
+    }
+
+    /* ---------- summary ---------- */
+
+    // Zero-count items are disabled, except the selected one, which must stay clearable.
+    function filterButton(key, value, inner, count, extraClass) {
+        const pressed = state[key] === value;
+        return '<button type="button" class="inv-fbtn' + (extraClass ? ' ' + extraClass : '') + '" data-f="' + key + '" data-v="' + esc(value)
+            + '" aria-pressed="' + pressed + '"' + (count === 0 && !pressed ? ' disabled' : '') + '>' + inner + '</button>';
+    }
+
+    const stackBar = (label, parts) => '<div class="inv-stack" role="img" aria-label="' + esc(label + ': ' + parts.map((part) => part.label + ' ' + part.n).join(', ')) + '">'
+        + parts.filter((part) => part.n).map((part) => '<i style="flex: ' + part.n + '; background: ' + part.color + '"></i>').join('') + '</div>';
+
+    function summaryBody() {
+        const counts = L.summaryCounts(model.tools, state);
+        const pct = counts.results.total ? Math.round(counts.results.ai / counts.results.total * 100) : 0;
+        const aiParts = L.AI_KEYS.map((key) => ({ key, label: L.AI_LABELS[key], n: counts.ai[key], color: AI_SWATCH[key] }));
+        const statusParts = L.STATUSES.map((status) => ({ key: status, label: status, n: counts.status[status], color: 'var(' + STATUS_COLORS[status] + ')' }));
+        const catName = Object.fromEntries(model.categories.map((cat) => [cat.key, cat.name]));
+        const subName = Object.fromEntries(model.subCategories.map((sub) => [sub.key, sub.name]));
+        let subs = showAllSubs ? ranks.subCategories : ranks.subCategories.slice(0, 5);
+        if (state.sub && !subs.includes(state.sub)) {
+            subs = [...subs, state.sub];
+        }
+        return '<div class="inv-nums">'
+            + '<div><b>' + counts.results.total + '</b><span>' + (counts.results.total === 1 ? 'tool' : 'tools') + '</span></div>'
+            + '<div><b>' + counts.results.ai + '</b><span>use AI (' + pct + '%)</span></div>'
+            + '<div><b>' + counts.results.categories + '</b><span>categories</span></div></div>'
+            + '<p class="inv-hint">Select an item below to filter the list. Select it again to clear.</p>'
+            + '<div class="inv-ssec"><h3>AI coverage</h3><p class="inv-subt">How AI shows up across ' + counts.aiScope + (counts.aiScope === 1 ? ' tool' : ' tools') + '</p>'
+            + stackBar('Tools by AI coverage', aiParts)
+            + aiParts.map((part) => filterButton('ai', part.key, (part.key === 'none'
+                ? '<i class="inv-sw" style="background: ' + part.color + '"></i>'
+                : '<span class="inv-ai is-mini is-' + part.key + '" aria-hidden="true">' + SPARK + '</span>') + part.label + '<b>' + part.n + '</b>', part.n)).join('')
+            + '</div>'
+            + '<div class="inv-ssec"><h3>Lifecycle</h3>' + stackBar('Tools by lifecycle status', statusParts)
+            + '<div class="inv-leg">' + statusParts.map((part) => filterButton('status', part.key, '<i class="inv-sw' + (part.key === L.NOT_SET ? ' is-unset' : '')
+                + '" style="background: ' + part.color + '"></i>' + part.label + '<b>' + part.n + '</b>', part.n)).join('') + '</div></div>'
+            + '<div class="inv-ssec"><h3>Tools by category</h3>'
+            + ranks.categories.map((key) => {
+                const entry = counts.categories[key] || { total: 0, ai: 0 };
+                const width = ranks.categoryMax ? entry.total / ranks.categoryMax * 100 : 0;
+                const aiWidth = entry.total ? entry.ai / entry.total * 100 : 0;
+                return filterButton('cat', key, '<span>' + esc(catName[key]) + '</span><span class="inv-bar" aria-hidden="true"><span class="inv-bar-total" style="width: ' + width + '%">'
+                    + '<span class="inv-bar-ai" style="width: ' + aiWidth + '%"></span></span></span><span class="inv-bar-count">' + entry.total + '</span>', entry.total, 'is-bar');
+            }).join('')
+            + '<p class="inv-note">The teal portion of each bar is tools that use AI.</p></div>'
+            + '<div class="inv-ssec"><h3>' + (showAllSubs ? 'All sub categories' : 'Most crowded sub categories') + '</h3>'
+            + subs.map((key) => filterButton('sub', key, '<span>' + esc(subName[key]) + '</span><b>' + (counts.subCategories[key] || 0) + '</b>', counts.subCategories[key] || 0)).join('')
+            + '<button type="button" class="inv-linkbtn" data-subtoggle aria-expanded="' + showAllSubs + '">'
+            + (showAllSubs ? 'Show fewer' : 'Show all ' + ranks.subCategories.length) + '</button></div>';
+    }
+
+    function renderInlineSummary() {
+        document.getElementById('inlineSummary').innerHTML = '<details class="inv-inline"' + (inlineOpen ? ' open' : '') + '><summary>Inventory summary'
+            + '<span class="inv-inline-scope">' + scopeText() + '</span></summary><div class="inv-inline-body">' + summaryBody() + '</div></details>';
+    }
+
+    // After a re-render, put focus back on the same control in whichever copy is visible.
+    function refocus(selector) {
+        const target = [...document.querySelectorAll(selector)].find((el) => el.offsetParent);
+        if (target) {
+            target.focus({ preventScroll: true });
+        }
+    }
+
+    /* ---------- side panel ---------- */
+
+    let activeTab = 'overview';
+    let currentTabs = [];
+
+    // Workbook contract dates are YYYY-MM-DD; anything else is shown as written.
+    function formatContract(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (!match) {
+            return value;
+        }
+        return new Date(Date.UTC(+match[1], match[2] - 1, +match[3]))
+            .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    // "Show more" stays hidden unless the text actually overflows (see measureClamps).
+    const clampText = (text, lines) => '<p class="inv-clamped" style="--lines: ' + lines + '">' + esc(text) + '</p>'
+        + '<button type="button" class="inv-more" hidden aria-expanded="false">Show more</button>';
+    const textBlock = (className, title, text) => text ? '<div class="' + className + '"><h3>' + title + '</h3>' + clampText(text, 4) + '</div>' : '';
+
+    // Tabs without content are left out.
+    function tabsFor(detail) {
+        if (!detail) {
+            return [];
+        }
+        return [
+            { key: 'overview', label: 'Overview', html: (detail.overview ? '<div class="inv-lead">' + clampText(detail.overview, 7) + '</div>' : '') + textBlock('inv-blk', 'Current uses', detail.uses) },
+            { key: 'ai', label: 'AI', html: textBlock('inv-callout', 'How AI is used', detail.ai) + textBlock('inv-opp', 'Further leverage', detail.leverage) },
+            { key: 'gaps', label: 'Gaps and notes', html: textBlock('inv-gapcard', 'Problems and gaps', detail.gaps) + textBlock('inv-noteblock', 'Notes', detail.notes) }
+        ].filter((tab) => tab.html);
+    }
+
+    function measureClamps() {
+        ui.panelContent.querySelectorAll('.inv-clamped').forEach((text) => {
+            text.nextElementSibling.hidden = !(text.scrollHeight > text.clientHeight + 1);
+        });
+    }
+
+    // Only the user's own tab choice is remembered; falling back for one tool doesn't replace it.
+    function showTab(key, remember) {
+        if (remember) {
+            activeTab = key;
+        }
+        ui.panelContent.querySelectorAll('.inv-tab').forEach((tab) => {
+            const selected = tab.dataset.tab === key;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+        });
+        const body = document.getElementById('tabBody');
+        body.innerHTML = currentTabs.find((tab) => tab.key === key).html;
+        body.setAttribute('aria-labelledby', 'tab-' + key);
+        measureClamps();
+    }
+
+    function mailLink(tool) {
+        const subject = encodeURIComponent('Inventory update: ' + tool.name);
+        const body = encodeURIComponent('Tool: ' + tool.name + '\n\nWhat should change (owner, status, uses, gaps, contract):\n');
+        return 'mailto:' + L.CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
+    }
+
+    function toolView(tool) {
+        const detail = tool.detail;
+        const aiLabel = L.AI_LABELS[tool.ai];
+        const head = '<div class="inv-phead"><div class="inv-ptop"><h2 id="panelTitle" tabindex="-1">' + esc(tool.name) + '</h2>'
+            + '<button type="button" class="inv-close" data-close aria-label="Close details">&times;</button></div>'
+            + '<div class="inv-badges">'
+            + (tool.ai ? '<span class="inv-pill is-' + tool.ai + '" title="' + esc(aiLabel + ': ' + L.DEFINITIONS.ai[tool.ai]) + '">' + SPARK + aiLabel + '</span>' : '')
+            + '<span class="inv-status" title="' + esc(tool.status + ': ' + L.DEFINITIONS.status[tool.status]) + '"><span class="' + dotClass(tool.status)
+            + '" aria-hidden="true" style="--dot: var(' + STATUS_COLORS[tool.status] + ')"></span>' + tool.status + '</span></div></div>';
+        const facts = '<div class="inv-facts">'
+            + '<div class="inv-fact"><small>Category</small><div>' + esc(tool.category.name) + '</div><div class="inv-sub">' + esc(tool.subCategory.name) + '</div></div>'
+            + '<div class="inv-fact"><small>Owner</small><div>' + people(tool.owners) + '</div></div>'
+            + '<div class="inv-fact"><small>IT partner</small><div>' + (tool.itPartners.length ? esc(tool.itPartners.join(', ')) : '<span class="inv-unassigned">None listed</span>') + '</div></div>'
+            + (detail && detail.contract ? '<div class="inv-fact"><small>Contract</small><div>' + esc(formatContract(detail.contract)) + '</div></div>' : '')
+            + '</div>';
+        const sections = currentTabs.length
+            ? '<div class="inv-tabs" role="tablist" aria-label="Tool detail sections">' + currentTabs.map((tab) => '<button type="button" class="inv-tab" role="tab" id="tab-' + tab.key
+                + '" data-tab="' + tab.key + '" aria-controls="tabBody">' + tab.label + '</button>').join('') + '</div><div id="tabBody" class="inv-tabbody" role="tabpanel" tabindex="0"></div>'
+            : '<div class="inv-nodoc">No detailed write-up yet for this tool.<br><a href="' + esc(mailLink(tool)) + '">Suggest an update</a></div>';
+        return head + '<div class="inv-pbody">' + facts + sections + '</div>';
+    }
+
+    function renderPanel() {
+        const tool = model.tools.find((item) => item.id === state.tool);
+        ui.split.classList.toggle('has-tool', Boolean(tool));
+        ui.scrim.classList.toggle('is-shown', Boolean(tool));
+        if (!tool) {
+            // Keep the summary's scroll position across re-renders.
+            const oldBody = panelMode === 'summary' && ui.panelContent.querySelector('.inv-pbody');
+            const scrollTop = oldBody ? oldBody.scrollTop : 0;
+            ui.panel.setAttribute('aria-label', 'Inventory summary');
+            ui.panelContent.innerHTML = '<div class="inv-phead"><h2 id="panelTitle" tabindex="-1">Inventory summary</h2><p class="inv-scope">' + scopeText() + '</p></div>'
+                + '<div class="inv-pbody">' + summaryBody() + '</div>';
+            ui.panelContent.querySelector('.inv-pbody').scrollTop = scrollTop;
+            renderedTool = null;
+            panelMode = 'summary';
+            return;
+        }
+        panelMode = 'tool';
+        // The tool view only re-renders when the selected tool changes.
+        if (renderedTool === tool.id) {
+            return;
+        }
+        renderedTool = tool.id;
+        ui.panel.setAttribute('aria-label', 'Tool details');
+        currentTabs = tabsFor(tool.detail);
+        ui.panelContent.innerHTML = toolView(tool);
+        // The chosen tab carries over to the next tool when that tool has it.
+        if (currentTabs.length) {
+            showTab(currentTabs.some((tab) => tab.key === activeTab) ? activeTab : currentTabs[0].key);
+        }
+    }
+
+    /* ---------- controls ---------- */
+
+    function fillSelect(el, options) {
+        el.innerHTML = options.map(([value, label]) => '<option value="' + esc(value) + '">' + esc(label) + '</option>').join('');
+    }
+
+    function buildControls() {
+        fillSelect(ui.cat, [['', 'All categories'], ...model.categories.map((cat) => [cat.key, cat.name])]);
+        fillSelect(ui.status, [['', 'All statuses'], ...L.STATUSES.map((status) => [status, status])]);
+        fillSelect(ui.ai, [['', 'Any AI coverage'], ...L.AI_KEYS.map((key) => [key, L.AI_LABELS[key]])]);
+        fillSelect(ui.owner, [['', 'All owners'], [L.UNASSIGNED, 'Unassigned'], ...model.owners.map((owner) => [owner, owner])]);
+        ui.search.addEventListener('input', () => commit(L.withFilter(state, 'q', ui.search.value, model), 'replace'));
+        [ui.owner, ui.cat, ui.status, ui.ai].forEach((el) => {
+            el.addEventListener('change', () => commit(L.withFilter(state, el.dataset.filter, el.value, model), 'replace'));
+        });
+    }
+
+    /* ---------- events ---------- */
+
+    const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('.inv-name');
+        if (link) {
+            // Modified clicks keep the browser's behaviour, such as opening a new tab.
+            if (plainClick(e)) {
+                e.preventDefault();
+                openTool(link.closest('tr').dataset.id);
+            }
+            return;
+        }
+        const row = e.target.closest('.inv-table tr[data-id]');
+        if (row) {
+            // A drag or double-click selects text; only a plain click opens the tool.
+            const selection = window.getSelection();
+            if (!(selection && selection.toString().length)) {
+                openTool(row.dataset.id);
+            }
+            return;
+        }
+        const tab = e.target.closest('.inv-tab');
+        if (tab) {
+            showTab(tab.dataset.tab, true);
+            return;
+        }
+        const more = e.target.closest('.inv-more');
+        if (more) {
+            const open = more.previousElementSibling.classList.toggle('is-open');
+            more.textContent = open ? 'Show less' : 'Show more';
+            more.setAttribute('aria-expanded', String(open));
+            return;
+        }
+        const filter = e.target.closest('[data-f]');
+        if (filter) {
+            const { f: key, v: value } = filter.dataset;
+            commit(L.toggleFilter(state, key, value, model), 'replace');
+            refocus('[data-f="' + key + '"][data-v="' + CSS.escape(value) + '"]');
+            return;
+        }
+        if (e.target.closest('[data-subtoggle]')) {
+            showAllSubs = !showAllSubs;
+            renderInlineSummary();
+            renderPanel();
+            refocus('[data-subtoggle]');
+            return;
+        }
+        const sort = e.target.closest('[data-sort]');
+        if (sort) {
+            const key = sort.dataset.sort;
+            const dir = state.sort === key && state.dir === 'asc' ? 'desc' : 'asc';
+            commit({ ...state, sort: key, dir }, 'replace');
+            ui.table.querySelector('[data-sort="' + key + '"]').focus();
+            return;
+        }
+        const group = e.target.closest('[data-group]');
+        if (group) {
+            collapsedGroups = new Set();
+            commit({ ...state, group: group.dataset.group }, 'replace');
+            return;
+        }
+        const groupHeader = e.target.closest('[data-group-key]');
+        if (groupHeader) {
+            const key = groupHeader.dataset.groupKey;
+            if (!collapsedGroups.delete(key)) {
+                collapsedGroups.add(key);
+            }
+            renderTable();
+            markSelectedRow();
+            ui.table.querySelector('[data-group-key="' + key + '"]').focus();
+            return;
+        }
+        if (e.target.closest('[data-clear]')) {
+            commit(L.clearFilters(state), 'replace');
+            return;
+        }
+        if (e.target.closest('[data-close]') || e.target === ui.scrim) {
+            closeTool();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.tool) {
+            closeTool();
+            return;
+        }
+        const tab = e.target.closest && e.target.closest('.inv-tab');
+        if (tab) {
+            // ARIA tabs: arrows move and select, Home and End jump to the ends.
+            const tabs = [...ui.panelContent.querySelectorAll('.inv-tab')];
+            const i = tabs.indexOf(tab);
+            const next = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
+            if (next) {
+                e.preventDefault();
+                next.focus();
+                showTab(next.dataset.tab, true);
+            }
+            return;
+        }
+        const link = e.target.closest && e.target.closest('.inv-name');
+        if (link && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            const links = [...ui.table.querySelectorAll('.inv-name')];
+            const next = links[links.indexOf(link) + (e.key === 'ArrowDown' ? 1 : -1)];
+            if (next) {
+                e.preventDefault();
+                next.focus();
+            }
+        }
+    });
+
+    document.addEventListener('toggle', (e) => {
+        if (e.target.classList && e.target.classList.contains('inv-inline')) {
+            inlineOpen = e.target.open;
+        }
+    }, true);
+
+    window.addEventListener('popstate', () => {
+        const next = L.parseQuery(window.location.search, model).state;
+        if (Object.keys(L.DEFAULT_STATE).some((key) => next[key] !== state[key])) {
+            const previous = state;
+            state = next;
+            render(previous);
+        }
+    });
+
+    /* ---------- start ---------- */
+
+    buildControls();
+    const initial = L.parseQuery(window.location.search, model);
+    state = initial.state;
+    // Rewrite links from the previous page (and dropped values) to the current format.
+    if (initial.legacy || urlFor(state) !== currentUrl()) {
+        window.history.replaceState(null, '', urlFor(state));
+    }
+    render(null);
+</script>
+</body>
+</html>

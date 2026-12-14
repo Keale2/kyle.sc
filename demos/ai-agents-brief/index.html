@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+
+<title>AI Agents for Marketing — Briefing Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+  :root {
+    /* Brand palette tokens */
+    --brand-blue: #015294;
+    --brand-slate: #5e88a1;
+    --brand-sky: #00a6d7;
+    --brand-pool: #47b4bc;
+    --brand-pool-aa: #318284;
+    --brand-lawn: #8dc24b;
+    --brand-yellow-green: #c1cd23;
+    --brand-orange: #eb9400;
+    --brand-gold: #fdbb30;
+
+    /* Semantic tokens */
+    --navy: var(--brand-blue);
+    --navy-2: #013f72;    /* deeper blue */
+    --navy-3: #34698f;    /* slate-blue accent */
+    --pool: var(--brand-pool);
+    --pool-text: var(--brand-pool-aa);
+    --orange: var(--brand-orange);
+    --orange-text: #a76900;
+    --blue-lt: #e6eff6;
+    --blue-mid: #b6cede;
+    --ink: #333333;
+    --ink-soft: #5b676d;
+    --line: #dbe2e8;
+    --bg: #ffffff;
+    --card: #ffffff;
+    --radius: 12px;
+    --maxw: 760px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout { display: flex; max-width: 1240px; margin: 0 auto; }
+  nav#toc {
+    width: 250px; flex-shrink: 0;
+    position: sticky; top: 0; align-self: flex-start;
+    height: 100vh; overflow-y: auto;
+    padding: 32px 20px 32px 24px;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  main { flex: 1; min-width: 0; padding: 0 40px 96px; }
+  .content { max-width: var(--maxw); margin: 0 auto; }
+  .wide { width: calc(100% + 120px); max-width: calc(100vw - 48px); margin-left: -60px; }
+
+  /* ---------- Nav ---------- */
+  #toc .toc-title {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-soft); margin-bottom: 14px;
+  }
+  #toc a {
+    display: block; padding: 6px 10px; margin: 1px 0;
+    font-size: 13.5px; color: var(--ink-soft); text-decoration: none;
+    border-left: 3px solid transparent; border-radius: 0 6px 6px 0;
+    transition: all .15s ease;
+  }
+  #toc a .n { color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-right: 6px; font-size: 11px; }
+  #toc a:hover { color: var(--navy); background: var(--blue-lt); }
+  #toc a.active { color: var(--navy); font-weight: 600; border-left-color: var(--pool); background: var(--blue-lt); }
+  #toc a.active .n { color: var(--pool-text); }
+
+  /* ---------- Header ---------- */
+  header.hero { padding: 64px 0 40px; border-bottom: 1px solid var(--line); margin-bottom: 56px; }
+  .hero .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--orange-text); margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; color: var(--navy); letter-spacing: -.01em; }
+  .hero .sub { margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+  .hero .meta { margin-top: 20px; display: flex; flex-wrap: wrap; font-size: 11px; color: var(--ink-soft); }
+  .hero .meta span { white-space: nowrap; }
+  .hero .meta span::before { content: "•"; margin: 0 9px; color: var(--blue-mid); }
+  .hero .meta span:first-child::before { content: ""; margin: 0; }
+
+  /* ---------- Sections ---------- */
+  section { margin-bottom: 88px; scroll-margin-top: 32px; }
+  .kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--pool-text); margin-bottom: 8px;
+  }
+  h2 { font-size: 27px; color: var(--navy); letter-spacing: -.01em; line-height: 1.2; margin-bottom: 4px; }
+  h2::after { content: ""; display: block; width: 40px; height: 3px; background: var(--pool); border-radius: 2px; margin-top: 10px; }
+  .lede { font-size: 16.5px; color: var(--ink-soft); margin-bottom: 28px; }
+  h3 { font-size: 18px; color: var(--navy); margin: 36px 0 14px; }
+  p + p { margin-top: 12px; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-radius: var(--radius); padding: 18px 20px; margin: 22px 0;
+    font-size: 15px;
+    border: 1px solid var(--line); background: var(--card);
+  }
+  .callout .tag {
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; margin-bottom: 6px; width: fit-content;
+    color: #fff; padding: 2px 8px; border-radius: 4px;
+  }
+  .callout.insight { border-left: 4px solid var(--navy-3); }
+  .callout.insight .tag { background: var(--navy-3); }
+  .callout.caution { border-left: 4px solid var(--orange); background: #fff4ec; border-color: #f7ddc0; }
+  .callout.caution .tag { background: var(--orange-text); }
+  .callout.ask { border-left: 4px solid var(--pool-text); background: #f0f9f9; border-color: #d1e9ea; }
+  .callout.ask .tag { background: var(--pool-text); }
+  .callout.aside {
+    border-left: 4px solid #f7ddc0; border-radius: 0px; border-top: none; border-right: none; border-bottom: none;
+    background: none; margin: 20px 0; padding-top: 4px; padding-bottom: 4px;
+    font-size: 13.5px; color: var(--ink-soft);
+  }
+  .callout.aside .tag {
+    background: none; padding: 0; color: var(--orange-text);
+  }
+
+  /* ---------- Big stats ---------- */
+  .statrow { display: flex; gap: 20px; flex-wrap: wrap; margin: 26px 0; }
+  .stat {
+    flex: 1 1 220px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px 24px;
+  }
+  .stat .num { font-size: 44px; font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -.02em; }
+  .stat .num.accent { color: var(--orange-text); }
+  .stat .lbl { font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
+  .stat svg { flex-shrink: 0; }
+  .stat-hl { font-weight: 800; }
+  .stat-hl.orange { color: var(--orange-text); }
+  .stat-hl.pool { color: var(--pool-text); }
+
+  /* ---------- Capability cards ---------- */
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+  .cap {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; position: relative; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .cap:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(14,42,86,.08); }
+  .cap .kw {
+    display: inline-block; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .cap-list { margin: 24px 0; }
+  .cap-list > div { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .cap-list > div:last-child { border-bottom: none; }
+  .cap-list dt { flex: 0 0 200px; font-weight: 700; color: var(--navy); font-size: 15px; }
+  .cap-list dd { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+  .cap .desc { font-size: 14px; color: var(--ink-soft); }
+  .cap .idx { position: absolute; top: 14px; right: 16px; font-size: 12px; font-weight: 700; color: var(--blue-mid); }
+  .q-strip { list-style: none; counter-reset: q; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; margin: 28px 0; }
+  .q-strip li { counter-increment: q; padding-top: 12px; border-top: 3px solid var(--pool); }
+  .q-strip li::before { content: "Q" counter(q); font-size: 12px; font-weight: 800; color: var(--pool-text); display: block; margin-bottom: 4px; }
+  .q-strip b { display: block; color: var(--navy); font-size: 16px; margin-bottom: 4px; }
+  .q-strip span { font-size: 14px; color: var(--ink-soft); }
+  .mode-strip li { border-top-color: var(--blue-mid); }
+  .mode-strip li::before { content: none; display: none; }
+
+  /* ---------- Figures ---------- */
+  figure {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px 26px 20px; margin: 28px 0; overflow: hidden;
+    position: relative;
+  }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 14px; font-size: 12.5px; color: var(--ink-soft); text-align: center; }
+  .fig-expand {
+    position: absolute; bottom: 12px; right: 12px;
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    font-size: 15px; cursor: pointer; opacity: 0; transition: opacity .15s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  figure:hover .fig-expand, .fig-expand:focus-visible { opacity: 1; }
+  .fig-expand:hover { color: var(--pool-text); border-color: var(--pool); }
+  @media (hover: none) { .fig-expand { opacity: .7; } }
+  .fig-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(14, 42, 86, .55); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 40px;
+  }
+  .fig-overlay[hidden] { display: none; }
+  .fig-stage {
+    background: #fff; border-radius: var(--radius); padding: 32px;
+    width: min(1400px, 96vw); max-height: 92vh; overflow-y: auto; overflow-x: hidden;
+  }
+  .fig-stage figure { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin: 0; border: none; padding: 0; }
+  .fig-stage svg { width: 100%; height: auto; }
+  .fig-stage .fig-expand { display: none; }
+  .fig-close {
+    position: absolute; top: 20px; right: 24px; width: 40px; height: 40px;
+    border-radius: 50%; border: none; background: #fff; color: var(--navy);
+    font-size: 17px; cursor: pointer;
+  }
+
+  @media (max-width: 1100px) {
+    .wide { width: 100%; margin-left: 0; }
+  }
+
+  /* ---------- Vendor landscape ---------- */
+  .land-wrap { display: flex; gap: 14px; align-items: stretch; margin: 24px 0; }
+
+  /* vertical gradient axis running down the left of the whole stack */
+  .land-rail { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+  .land-rail .bar { flex: 1; width: 4px; border-radius: 2px; background: linear-gradient(180deg, var(--pool), var(--orange)); }
+  .land-rail span {
+    writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .land-rail span.end { color: var(--orange-text); }
+
+  .land-rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .land {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; display: flex; align-items: stretch;
+  }
+  .land-label { flex: 0 0 210px; background: var(--blue-lt); border-right: 1px solid var(--line); padding: 14px 16px; }
+  .land-name { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .land-offers { margin-top: 6px; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); line-height: 1.4; }
+  .land-vendors { flex: 1; min-width: 0; padding: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+  .vpill, .vchip {
+    background: var(--blue-lt); color: var(--navy); border: 1px solid var(--blue-mid);
+    font-size: 12.5px; font-weight: 600; padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .vgroup {
+    flex-basis: 100%; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--navy-3); margin-top: 6px;
+  }
+  .vgroup:first-child { margin-top: 0; }
+
+  /* ---------- Trends ---------- */
+  .trend { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .trend:last-of-type { border-bottom: none; }
+  .trend .tn { font-size: 34px; font-weight: 800; color: var(--pool-text); line-height: 1; min-width: 44px; letter-spacing: -.02em; }
+  .trend h3 { margin: 2px 0 8px; font-size: 18px; }
+  .trend p { font-size: 14.5px; color: var(--ink-soft); }
+  .trend .callout { margin: 14px 0 0; font-size: 14px; }
+
+  /* ---------- Quadrant descriptions ---------- */
+  .quad-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 36px; margin-top: 24px; }
+  .ql h4 { color: var(--navy); font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+  .ql h4 svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .ql .who { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+  .ql .vchip { font-size: 12px; padding: 2px 8px; }
+  .ql p { font-size: 14px; color: var(--ink); }
+
+  /* ---------- Strategies ---------- */
+  .strat-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 24px 0; }
+  .strat-col { padding: 0 22px; border-left: 1px solid var(--line); }
+  .strat-col:first-child { border-left: none; padding-left: 0; }
+  .strat-col h4 { color: var(--navy); font-size: 16px; }
+  .strat-col .tagline { font-size: 14.5px; font-style: italic; color: var(--ink-soft); margin: 4px 0 4px; }
+  .strat-col dl { font-size: 13.5px; }
+  .strat-col dt { font-weight: 700; color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .strat-col dd { color: var(--ink); font-size: 14px; margin-top: 2px; }
+  .strat-col dd.risk { color: var(--ink); }
+  .strat-col dd.risk::before { content: "▲ "; color: var(--orange-text); font-size: 10px; vertical-align: 1px; }
+
+  /* ---------- Predictions ---------- */
+  .pred { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+  .pred .head { background: var(--navy); color: var(--blue-mid); padding: 20px 24px; }
+  .pred .head .yr { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+  .pred .head .stmt { font-size: 17px; font-weight: 600; margin-top: 6px; line-height: 1.45; }
+  .pred .head .stmt b { color: #fff; font-size: 1.35em; }
+  .pred .cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .pred .col { padding: 18px 24px; }
+  .pred .col + .col { border-left: 1px solid var(--line); }
+  .pred .col h5 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .pred .col.will h5 { color: var(--pool-text); }
+  .pred .col.wont h5 { color: var(--orange-text); }
+  .pred ul { list-style: none; }
+  .pred li { font-size: 14px; color: var(--ink-soft); padding: 5px 0 5px 18px; position: relative; }
+  .pred .will li::before { content: "↑"; position: absolute; left: 0; color: var(--pool-text); font-weight: 700; }
+  .pred .wont li::before { content: "↓"; position: absolute; left: 0; color: var(--orange-text); font-weight: 700; }
+
+  /* ---------- Action plan ---------- */
+  .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .plan .when { background: var(--navy); padding: 14px 18px; font-weight: 800; color: #fff; font-size: 15px; }
+  .plan.p1 { border-top: 4px solid var(--orange); }
+  .plan ul { list-style: none; padding: 14px 18px 18px; }
+  .plan li { font-size: 14px; color: var(--ink-soft); padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .plan li:last-child { border-bottom: none; }
+  .plan li b { color: var(--ink); }
+
+  /* ---------- Appendix ---------- */
+  .qa-list { counter-reset: q; margin: 24px 0; }
+  .qa {
+    padding: 16px 20px 16px 58px; margin-bottom: 0; position: relative; font-size: 15px;
+    border-bottom: 1px solid var(--line);
+  }
+  .qa:last-child { border-bottom: none; }
+  .qa::before {
+    counter-increment: q; content: counter(q, decimal-leading-zero);
+    position: absolute; left: 18px; top: 16px;
+    font-size: 13px; font-weight: 800; color: var(--pool-text);
+  }
+  .qa .why { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-soft); }
+
+  /* ---------- Chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .chip {
+    background: var(--blue-lt); color: var(--navy); border: 1px solid var(--blue-mid);
+    font-size: 13.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+  }
+
+  /* ---------- Simple table (peers only) ---------- */
+  table.peer { width: 100%; border-collapse: collapse; margin: 20px 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  table.peer th { background: var(--blue-lt); color: var(--navy); text-align: left; font-size: 13px; padding: 10px 14px; }
+  table.peer td { font-size: 14px; color: var(--ink-soft); padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+
+  /* ---------- SVG shared ---------- */
+  .svg-label { font-family: inherit; }
+  .vendor { cursor: default; }
+  .vendor circle { transition: r .12s ease; }
+  .vendor:hover circle { r: 7; }
+  .vendor:hover text { font-weight: 700; fill: var(--orange-text); }
+  .stage-band { opacity: 0; transition: opacity .15s ease; }
+  .stage-hit:hover .stage-band { opacity: .55; }
+
+  /* Remap the diagrams' hardcoded colors onto the palette tokens */
+  svg [fill="#0e2a56"] { fill: var(--navy); }
+  svg [stroke="#0e2a56"] { stroke: var(--navy); }
+  svg [fill="#16376e"] { fill: var(--navy-2); }
+  svg [stroke="#16376e"] { stroke: var(--navy-2); }
+  svg [fill="#4a9be0"] { fill: var(--navy-3); }
+  svg [fill="#1c2530"] { fill: var(--ink); }
+  svg [stroke="#1c2530"] { stroke: var(--ink); }
+  svg [fill="#4a5768"] { fill: var(--ink-soft); }
+  svg [fill="#7d8a9c"] { fill: var(--ink-soft); }
+  svg [stroke="#7d8a9c"] { stroke: var(--ink-soft); }
+  svg [fill="#e8f0fb"] { fill: var(--blue-lt); }
+  svg [fill="#fdeee4"] { fill: #fdf0d8; }
+
+  footer.page-end {
+    border-top: 1px solid var(--line); padding-top: 24px; font-size: 12.5px; color: var(--ink-soft);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    nav#toc {
+      position: sticky; top: 0; z-index: 50; width: 100%; height: auto;
+      display: flex; gap: 4px; overflow-x: auto; padding: 10px 16px;
+      border-right: none; border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.95); backdrop-filter: blur(6px);
+    }
+    #toc .toc-title { display: none; }
+    #toc a { white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; }
+    #toc a.active { border-bottom-color: var(--pool); background: transparent; }
+    main { padding: 0 20px 72px; }
+    .pred .cols { grid-template-columns: 1fr; }
+    .pred .col + .col { border-left: none; border-top: 1px solid var(--line); }
+    .spec-eg { font-size: 11px; }
+    .land { flex-direction: column; }
+    .land-label { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .cap-list > div { flex-direction: column; gap: 2px; }
+    .cap-list dt { flex: none; }
+  }
+  @media (max-width: 640px) {
+    .quad-legend { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .strat-cols { grid-template-columns: 1fr; }
+    .strat-col, .strat-col:first-child { border-left: none; border-top: 1px solid var(--line); padding: 18px 0; }
+    .strat-col:first-child { border-top: none; padding-top: 0; }
+  }
+  @media print {
+    nav#toc { display: none; }
+    body { background: #fff; }
+    section { break-inside: avoid-page; margin-bottom: 40px; }
+    .land { break-inside: avoid; }
+    .wide { width: auto; max-width: none; margin-left: 0; }
+    .callout .tag { background: transparent; color: var(--ink); padding: 0; }
+    .fig-expand, .fig-overlay { display: none !important; }
+    .cap:hover { transform: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav id="toc" aria-label="Sections">
+  <div class="toc-title">Contents</div>
+  <a href="#overview"><span class="n">01</span>Overview</a>
+  <a href="#definition"><span class="n">02</span>What Are AI Agents</a>
+  <a href="#path"><span class="n">03</span>The Path to Agency</a>
+  <a href="#fit"><span class="n">04</span>Where Agents Fit</a>
+  <a href="#landscape"><span class="n">05</span>Vendor Landscape</a>
+  <a href="#reality"><span class="n">06</span>Market Reality</a>
+  <a href="#trends"><span class="n">07</span>Key Market Trends</a>
+  <a href="#quadrant"><span class="n">08</span>The Market Grid</a>
+  <a href="#strategies"><span class="n">09</span>Vendor Strategies</a>
+  <a href="#prove"><span class="n">10</span>Proof Points</a>
+  <a href="#predictions"><span class="n">11</span>3–5 Year Outlook</a>
+  <a href="#plan"><span class="n">12</span>CMO Action Plan</a>
+  <a href="#appendix"><span class="n">A</span>Vendor Questions</a>
+</nav>
+
+<main>
+<div class="content">
+
+<header class="hero" id="top">
+  <span class="eyebrow">Presentation Notes · Interactive Format Demo</span>
+  <h1>Emerging Market Grid for AI Agents in Marketing</h1>
+  <p class="sub">Notes and interpretation from an external industry briefing, formatted as a standalone interactive document rather than a slide deck.</p>
+  <div class="meta">
+    <span>Third-party presentation synthesis (not original primary research)</span>
+    <span>Vendor placements &amp; figures replaced with sample placeholders</span>
+  </div>
+</header>
+
+<!-- ============ 01 OVERVIEW ============ -->
+<section id="overview">
+  <div class="kicker">01 · Overview</div>
+  <h2>Three questions frame the session</h2>
+  <p class="lede">Nearly 90% of CMOs expect AI to deliver positive value — but most are focused narrowly on producing content faster. This session shifts the lens to agents that orchestrate work <em>across systems</em>, a use case that demands a different level of scrutiny.</p>
+
+  <ol class="q-strip">
+    <li><b>Define</b><span>What are AI agents in marketing?</span></li>
+    <li><b>Identify</b><span>Who are the emerging vendors in AI agents for marketing?</span></li>
+    <li><b>Anticipate</b><span>Where is the market heading in the next 3–5 years?</span></li>
+  </ol>
+</section>
+
+<!-- ============ 02 DEFINITION ============ -->
+<section id="definition">
+  <div class="kicker">02 · Definition</div>
+  <h2>What are AI agents?</h2>
+  <p class="lede">AI agents are autonomous or semi-autonomous software entities defined by five capabilities.</p>
+
+  <dl class="cap-list">
+    <div><dt>Perceive</dt><dd>their environment through data gathering and monitoring.</dd></div>
+    <div><dt>Take actions</dt><dd>through APIs, integrations, and tool calling.</dd></div>
+    <div><dt>Make decisions</dt><dd>using AI techniques, choosing between multiple possible actions.</dd></div>
+    <div><dt>Achieve goals</dt><dd>often requiring multiple steps.</dd></div>
+    <div><dt>Operate independently</dt><dd>once given an objective.</dd></div>
+  </dl>
+
+  <div class="callout caution">
+    <span class="tag">Buyer caution</span>
+    Most solutions sold today deliver only <strong class="stat-hl orange">2–3 of the 5 capabilities</strong>. Price should reflect what is actually delivered — pay for 2 of 5, not 5 of 5.
+  </div>
+
+  <div class="callout ask">
+    <span class="tag">Ask the vendor</span>
+    <strong class="stat-hl pool">Roughly two-thirds of agents in production</strong> are limited to <b>fewer than 10 steps</b> before a human must intervene. If a pitch depends on running unattended for hours: <em>"How many steps can your agent complete before a human has to touch it?"</em>
+  </div>
+
+  <div class="callout aside">
+    <span class="tag">Common mistake</span>
+    Don't assume you're already running agents because you have a conversational assistant. Conversational AI sits in the <b>assistant</b> category — not true agentic AI.
+  </div>
+</section>
+
+<!-- ============ 03 PATH ============ -->
+<section id="path">
+  <div class="kicker">03 · Evolution</div>
+  <h2>The path to agency</h2>
+  <p class="lede">Agency has increased in three stages. The market sits at the transition from LLM-augmented workflows to true AI agents.</p>
+
+      <figure class="wide">
+    <svg viewBox="0 0 820 320" role="img" aria-label="Evolution of agency from chatbots to AI agents">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0e2a56"/>
+        </marker>
+      </defs>
+
+      <!-- axis hints -->
+      <text x="34" y="74" font-size="12" fill="#7d8a9c" transform="rotate(-90 34 74)">Agency →</text>
+      <text x="60" y="310" font-size="12" fill="#7d8a9c">Past</text>
+      <text x="770" y="310" font-size="12" fill="#7d8a9c" text-anchor="end">Future</text>
+
+      <!-- rising arrow -->
+      <line x1="60" y1="250" x2="752" y2="70" stroke="#0e2a56" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>
+
+      <!-- ===== Stage 1 : marker on line, label ROW BELOW ===== -->
+      <circle cx="180" cy="219" r="15" fill="#fff" stroke="#0e2a56" stroke-width="3"/>
+      <text x="180" y="224" text-anchor="middle" font-size="13" font-weight="800" fill="#0e2a56">1</text>
+      <line x1="180" y1="234" x2="180" y2="266" stroke="#c6d0de" stroke-width="1.5"/>
+      <text x="180" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#0e2a56">Chatbot</text>
+      <text x="180" y="299" text-anchor="middle" font-size="11.5" fill="#4a5768">Focus on responses · continuous human interaction</text>
+
+      <!-- ===== Stage 2 : marker on line, label ROW ABOVE ===== -->
+      <circle cx="406" cy="160" r="15" fill="#fff" stroke="#0e2a56" stroke-width="3"/>
+      <text x="406" y="165" text-anchor="middle" font-size="13" font-weight="800" fill="#0e2a56">2</text>
+      <line x1="406" y1="145" x2="406" y2="128" stroke="#c6d0de" stroke-width="1.5"/>
+      <text x="406" y="103" text-anchor="middle" font-size="14" font-weight="700" fill="#0e2a56">LLM-augmented workflows</text>
+      <text x="406" y="120" text-anchor="middle" font-size="11.5" fill="#4a5768">Focus on tasks / processes · static, less adaptable</text>
+
+      <!-- ===== "We are here" pulse sits on the line with the label above ===== -->
+      <!-- #eb9400 mirrors --orange for the pulse fills. -->
+      <circle cx="560" cy="120" r="19" fill="#eb9400" opacity=".16"/>
+      <circle cx="560" cy="120" r="10" fill="#eb9400" opacity=".4"/>
+      <circle cx="560" cy="120" r="5" fill="#eb9400"/>
+      <!-- #a76900 mirrors --orange-text for the label. -->
+      <text x="560" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#a76900">WE ARE HERE</text>
+
+      <!-- ===== Stage 3 : marker on line, label ROW BELOW ===== -->
+      <circle cx="670" cy="94" r="15" fill="#fff" stroke="#0e2a56" stroke-width="3"/>
+      <text x="670" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#0e2a56">3</text>
+      <line x1="670" y1="109" x2="670" y2="250" stroke="#c6d0de" stroke-width="1.5"/>
+      <text x="670" y="268" text-anchor="middle" font-size="14" font-weight="700" fill="#0e2a56">AI agents</text>
+      <text x="670" y="285" text-anchor="middle" font-size="11.5" fill="#4a5768">Focus on goals · self-reflection, correction, learning</text>
+    </svg>
+    <figcaption>Rising agency over time: responses → tasks → goals. The market is transitioning from stage 2 to stage 3.</figcaption>
+    <button class="fig-expand" aria-label="Expand figure" title="Expand">⤢</button>
+  </figure>
+
+  <h3>Agentic AI is a spectrum</h3>
+  <figure class="wide">
+  <svg viewBox="0 0 900 240" role="img" aria-label="Agentic AI capability spectrum from AI assistants to AI agents">
+    <defs>
+      <marker id="brL" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M10,0 L0,5 L10,10 z" fill="context-stroke"/>
+      </marker>
+      <marker id="brR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+      </marker>
+    </defs>
+
+    <!-- ===== Bracket row 1: Agentic AI (Emerging → Advanced) ===== -->
+    <!-- NOTE: swap #d4531a for your --orange-text hex; SVG attrs need literals -->
+    <text x="535" y="16" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="1" fill="#d4531a">AGENTIC AI</text>
+    <line x1="200" y1="28" x2="870" y2="28" stroke="#f26522" stroke-width="2" marker-start="url(#brL)" marker-end="url(#brR)"/>
+
+    <!-- ===== Bracket row 2: AI assistants | AI agents (side by side) ===== -->
+    <text x="193" y="52" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1" fill="#1f4a8f">AI ASSISTANTS</text>
+    <line x1="29" y1="64" x2="357" y2="64" stroke="#1f4a8f" stroke-width="2" marker-start="url(#brL)" marker-end="url(#brR)"/>
+
+    <text x="620" y="52" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="1" fill="#0e2a56">AI AGENTS</text>
+    <line x1="371" y1="64" x2="870" y2="64" stroke="#0e2a56" stroke-width="2" marker-start="url(#brL)" marker-end="url(#brR)"/>
+
+    <!-- ===== Chevrons ===== -->
+    <!-- shape: notched left, pointed right; h=34, y=82..116 -->
+    <path d="M25,82  L178,82  L190,99  L178,116 L25,116  L37,99  Z" fill="#9aa7b8"/>
+    <path d="M196,82 L349,82  L361,99  L349,116 L196,116 L208,99 Z" fill="#7fb3e8"/>
+    <path d="M367,82 L520,82  L532,99  L520,116 L367,116 L379,99 Z" fill="#3f8fdd"/>
+    <path d="M538,82 L691,82  L703,99  L691,116 L538,116 L550,99 Z" fill="#1f5ca8"/>
+    <path d="M709,82 L862,82  L874,99  L862,116 L709,116 L721,99 Z" fill="#0e2a56"/>
+
+    <text x="110" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Minimal</text>
+    <text x="281" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Emerging</text>
+    <text x="452" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Basic</text>
+    <text x="623" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Intermediate</text>
+    <text x="794" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Advanced</text>
+
+    <!-- ===== Illustrative examples ===== -->
+    <text x="110" y="140" text-anchor="middle" font-size="12" fill="#4a5768">Conventional chatbot</text>
+    <text x="281" y="140" text-anchor="middle" font-size="12" fill="#4a5768">Conversational AI assistant</text>
+    <text x="452" y="140" text-anchor="middle" font-size="12" fill="#4a5768">LLM-based AI agent</text>
+    <text x="623" y="140" text-anchor="middle" font-size="12" fill="#4a5768">Learning AI agent</text>
+    <text x="794" y="140" text-anchor="middle" font-size="12" fill="#4a5768">Autonomic AI agent</text>
+
+    <!-- ===== Guidance annotations ===== -->
+    <line x1="452" y1="150" x2="452" y2="166" stroke="#f26522" stroke-width="1.5"/>
+    <rect x="360" y="166" width="184" height="42" rx="8" fill="#fdeee4"/>
+    <text x="452" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="#d4531a">Focus here — find</text>
+    <text x="452" y="199" text-anchor="middle" font-size="12" font-weight="700" fill="#d4531a">repeatable patterns</text>
+
+    <line x1="794" y1="150" x2="794" y2="166" stroke="#9aa7b8" stroke-width="1.5"/>
+    <rect x="752" y="166" width="84" height="28" rx="8" fill="#eef1f6"/>
+    <text x="794" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#7d8a9c">Not here</text>
+  </svg>
+  <figcaption>Capability spectrum from AI assistants to agentic AI. Practical guidance: focus on Basic — find repeatable patterns — not Advanced.</figcaption>
+  <button class="fig-expand" aria-label="Expand figure" title="Expand">⤢</button>
+</figure>
+</section>
+
+<!-- ============ 04 FIT ============ -->
+<section id="fit">
+  <div class="kicker">04 · Application</div>
+  <h2>Where agents fit — and where they don't</h2>
+  <p class="lede">Agents unlock three modes of value — from assisting humans to doing work humans can't do easily.</p>
+
+  <ol class="q-strip mode-strip">
+    <li><b>Assist humans</b><span>Analysis, research, coding, task execution, and more.</span></li>
+    <li><b>Automate work</b><span>Support, monitoring, purchases, and more.</span></li>
+    <li><b>Do work humans can't</b><span>Large-scale analysis, high-speed processing — e.g., Amazon upgrading its Java version across millions of lines of code.</span></li>
+  </ol>
+
+  <div class="callout insight">
+    <span class="tag">Analyst insight</span>
+    Start from the work, not the technology: What work matters most to marketing and the business? What valuable work isn't getting done for lack of capacity? Agents <em>can</em> help with many things — that doesn't mean they <em>should</em> be part of every process. The strongest starting point is large-scale analysis that's genuinely hard for humans.
+  </div>
+
+  <h3>The sweet spot sits at medium complexity</h3>
+  <figure class="wide">
+    <svg viewBox="0 0 800 330" role="img" aria-label="AI agent value peaks at medium use-case complexity">
+      <defs>
+        <clipPath id="midzone"><rect x="300" y="0" width="200" height="330"/></clipPath>
+      </defs>
+      <!-- full bell, dark -->
+      <path d="M60,290 C220,290 240,70 400,70 C560,70 580,290 740,290 Z" fill="#16376e"/>
+      <!-- middle zone, light -->
+      <path d="M60,290 C220,290 240,70 400,70 C560,70 580,290 740,290 Z" fill="#4a9be0" clip-path="url(#midzone)"/>
+      <!-- dashed boundaries -->
+      <line x1="300" y1="55" x2="300" y2="290" stroke="#7d8a9c" stroke-dasharray="4 4"/>
+      <line x1="500" y1="55" x2="500" y2="290" stroke="#7d8a9c" stroke-dasharray="4 4"/>
+      <!-- zone labels -->
+      <text x="165" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#0e2a56">Agents are overkill</text>
+      <text x="165" y="162" text-anchor="middle" font-size="10.5" fill="#4a5768">Fixed-step automation suffices</text>
+      <text x="400" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">Agent sweet spot</text>
+      <text x="400" y="168" text-anchor="middle" font-size="10.5" fill="#eaf3fc">Too dynamic for traditional</text>
+      <text x="400" y="182" text-anchor="middle" font-size="10.5" fill="#eaf3fc">automation · error impact is low</text>
+      <text x="650" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#0e2a56">Agents aren't ready</text>
+      <text x="650" y="162" text-anchor="middle" font-size="10.5" fill="#4a5768">Too complex or risky today</text>
+      <!-- axes -->
+      <line x1="60" y1="290" x2="740" y2="290" stroke="#1c2530" stroke-width="1.5"/>
+      <text x="400" y="315" text-anchor="middle" font-size="12" fill="#4a5768" font-weight="600">Use-case complexity →</text>
+      <text x="42" y="180" font-size="12" fill="#4a5768" font-weight="600" transform="rotate(-90 42 180)">Agent's potential value →</text>
+    </svg>
+    <figcaption>Value peaks at medium complexity. Don't pay for agents where traditional automation gets the job done.</figcaption>
+    <button class="fig-expand" aria-label="Expand figure" title="Expand">⤢</button>
+  </figure>
+
+  <h3>Sweet-spot use cases</h3>
+  <div class="chips">
+    <span class="chip">Customer journey orchestration</span>
+    <span class="chip">Workflow optimization</span>
+    <span class="chip">Competitive research</span>
+    <span class="chip">Customer insight</span>
+    <span class="chip">Scenario &amp; strategic planning</span>
+    <span class="chip">Content &amp; campaign creation</span>
+  </div>
+
+  <h3>Core value for marketing: multi-channel optimization</h3>
+  <p>At their core, agents help marketing teams optimize multi-channel work: customer journey orchestration, personalization, sales enablement, workflow optimization (where too complex for traditional automation), project tracking, and campaign optimization.</p>
+
+  <h3>Content &amp; campaign creation — already widely adopted</h3>
+  <p>Applications include drafting, testing variations, generating content at scale, process optimization, and enabling new operating models.</p>
+  <div class="callout insight">
+    <span class="tag">Analyst insight</span>
+    A notable upside: agents can <b>bypass traditional approval processes</b> — replacing manual audits with automated testing and checking, rather than routing everything through human sign-off.
+  </div>
+</section>
+
+<!-- ============ 05 LANDSCAPE ============ -->
+<section id="landscape">
+  <div class="kicker">05 · Vendors</div>
+  <h2>Representative vendor landscape — all aboard</h2>
+  <p class="lede">Five vendor categories, from broad enterprise plays to marketing-specific agents. The first two categories deploy across the whole enterprise; specificity to marketing increases from top to bottom.</p>
+
+  <div class="land-wrap">
+    <div class="land-rail">
+      <span>Enterprise-wide</span>
+      <div class="bar"></div>
+      <span class="end">Marketing-specific</span>
+    </div>
+    <div class="land-rows">
+      <div class="land">
+        <div class="land-label">
+          <div class="land-name">Enterprise cloud vendors</div>
+          <div class="land-offers">Platforms · tools · models · frameworks · agents</div>
+        </div>
+        <div class="land-vendors">
+          <span class="vpill">Microsoft</span>
+          <span class="vpill">Google</span>
+          <span class="vpill">AWS</span>
+        </div>
+      </div>
+      <div class="land">
+        <div class="land-label">
+          <div class="land-name">AI vendors</div>
+          <div class="land-offers">Models · APIs · frameworks · tools</div>
+        </div>
+        <div class="land-vendors">
+          <span class="vpill">OpenAI</span>
+          <span class="vpill">Anthropic</span>
+          <span class="vpill">Mistral AI</span>
+          <span class="vpill">etc.</span>
+        </div>
+      </div>
+      <div class="land">
+        <div class="land-label">
+          <div class="land-name">Enterprise software vendors</div>
+          <div class="land-offers">Agents · agent servers</div>
+        </div>
+        <div class="land-vendors">
+          <span class="vpill">Adobe</span>
+          <span class="vpill">BUSINESSNEXT</span>
+          <span class="vpill">Demandbase</span>
+          <span class="vpill">HubSpot</span>
+          <span class="vpill">KIBO</span>
+          <span class="vpill">Oracle</span>
+          <span class="vpill">Salesforce</span>
+          <span class="vpill">ZoomInfo</span>
+          <span class="vpill">VTEX</span>
+          <span class="vpill">etc.</span>
+        </div>
+      </div>
+      <div class="land">
+        <div class="land-label">
+          <div class="land-name">Tool startups / open source</div>
+          <div class="land-offers">Tools · frameworks</div>
+        </div>
+        <div class="land-vendors">
+          <span class="vpill">Ema</span>
+          <span class="vpill">LangGraph</span>
+          <span class="vpill">WRITER</span>
+          <span class="vpill">Jasper</span>
+          <span class="vpill">Typeface</span>
+          <span class="vpill">Glean</span>
+          <span class="vpill">Relevance AI</span>
+          <span class="vpill">OneReach.ai</span>
+          <span class="vpill">Lyzr</span>
+          <span class="vpill">Kore.ai</span>
+          <span class="vpill">Copy.ai</span>
+          <span class="vpill">CrewAI</span>
+          <span class="vpill">Zapier</span>
+          <span class="vpill">etc.</span>
+        </div>
+      </div>
+      <div class="land">
+        <div class="land-label">
+          <div class="land-name">Prebuilt agent vendors</div>
+          <div class="land-offers">Agents</div>
+        </div>
+        <div class="land-vendors">
+          <div class="vgroup">Sales &amp; SDR automation</div>
+          <span class="vpill">Qualified</span>
+          <span class="vpill">Landbase</span>
+          <span class="vpill">Evergrowth</span>
+          <span class="vpill">Pocus</span>
+          <span class="vpill">etc.</span>
+          <div class="vgroup">Customer service &amp; conversational</div>
+          <span class="vpill">Sierra</span>
+          <span class="vpill">PolyAI</span>
+          <span class="vpill">etc.</span>
+          <div class="vgroup">Specialized marketing &amp; compliance</div>
+          <span class="vpill">Persado</span>
+          <span class="vpill">Clay</span>
+          <span class="vpill">Twine</span>
+          <span class="vpill">Later</span>
+          <span class="vpill">HGInsights</span>
+          <span class="vpill">Optimizely</span>
+          <span class="vpill">Common Room</span>
+          <span class="vpill">etc.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout insight">
+    <span class="tag">Analyst insight</span>
+    Specialized vendors (tool startups, prebuilt agents) often <b>supplement and extend</b> enterprise vendors rather than replace them.
+  </div>
+
+  <div class="callout caution">
+    <span class="tag">Agent washing is real</span>
+    <b>Agent washing</b>: rebranding existing automation, chatbot, or workflow features as "AI agents" without delivering true agentic capability (the five capabilities above). Apply extra skepticism to broad agent claims from the top of the landscape.
+  </div>
+
+  <div class="callout caution">
+    <span class="tag">Cost warning</span>
+    Agent costs are <b>highly unpredictable</b>. Factor cost uncertainty into every evaluation and procurement decision.
+  </div>
+</section>
+
+<!-- ============ 06 REALITY ============ -->
+<section id="reality">
+  <div class="kicker">06 · Market State</div>
+  <h2>Peak hype, uneven readiness</h2>
+  <p class="lede">AI agents sit near the peak of early market expectations on the adoption curve, with a multi-year path to steady operational value.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 800 320" role="img" aria-label="Adoption expectations curve with AI agents at peak early expectations">
+      <!-- hover bands -->
+      <g class="stage-hit"><rect x="40" y="30" width="150" height="250" fill="transparent"/><rect class="stage-band" x="40" y="30" width="150" height="250" fill="#e8f0fb"/><title>Early trigger — a new trend starts to be highlighted in the press.</title></g>
+      <g class="stage-hit"><rect x="190" y="30" width="120" height="250" fill="transparent"/><rect class="stage-band" x="190" y="30" width="120" height="250" fill="#fdeee4"/><title>Peak expectations — the trend is hyped as the main driving force for change. AI agents are here.</title></g>
+      <g class="stage-hit"><rect x="310" y="30" width="160" height="250" fill="transparent"/><rect class="stage-band" x="310" y="30" width="160" height="250" fill="#e8f0fb"/><title>Market correction — the technology fails to meet unrealistic hyped expectations.</title></g>
+      <g class="stage-hit"><rect x="470" y="30" width="170" height="250" fill="transparent"/><rect class="stage-band" x="470" y="30" width="170" height="250" fill="#e8f0fb"/><title>Practical adoption — real understanding of the trend's impact builds.</title></g>
+      <g class="stage-hit"><rect x="640" y="30" width="130" height="250" fill="transparent"/><rect class="stage-band" x="640" y="30" width="130" height="250" fill="#e8f0fb"/><title>Steady productivity — the trend is established as a driver of change in institutional memory and action.</title></g>
+      <!-- separators -->
+      <line x1="190" y1="35" x2="190" y2="280" stroke="#c6d0de" stroke-dasharray="4 4"/>
+      <line x1="310" y1="35" x2="310" y2="280" stroke="#c6d0de" stroke-dasharray="4 4"/>
+      <line x1="470" y1="35" x2="470" y2="280" stroke="#c6d0de" stroke-dasharray="4 4"/>
+      <line x1="640" y1="35" x2="640" y2="280" stroke="#c6d0de" stroke-dasharray="4 4"/>
+      <!-- curve -->
+      <path d="M45,272 C130,265 195,62 250,60 C300,58 335,214 420,218 C505,222 560,132 645,118 C690,111 725,109 765,106"
+            fill="none" stroke="#0e2a56" stroke-width="4" stroke-linecap="round"/>
+      <!-- peak marker -->
+      <!-- #eb9400 mirrors --orange for the marker fills and border. -->
+      <circle cx="250" cy="60" r="14" fill="#eb9400" opacity=".2"/>
+      <circle cx="250" cy="60" r="7" fill="#eb9400"/>
+      <rect x="284" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#eb9400" stroke-width="2"/>
+      <!-- #a76900 mirrors --orange-text for the marker label. -->
+      <text x="332" y="59" text-anchor="middle" font-size="14" font-weight="800" fill="#a76900">AI Agents</text>
+      <!-- #eb9400 mirrors --orange for the marker connector. -->
+      <line x1="258" y1="58" x2="284" y2="54" stroke="#eb9400" stroke-width="2"/>
+      <!-- axis + stage labels -->
+      <line x1="40" y1="280" x2="775" y2="280" stroke="#1c2530" stroke-width="1.5"/>
+      <text x="115" y="300" text-anchor="middle" font-size="10.5" fill="#4a5768">Early trigger</text>
+      <text x="250" y="300" text-anchor="middle" font-size="10.5" fill="#4a5768">Peak expectations</text>
+      <text x="390" y="300" text-anchor="middle" font-size="10.5" fill="#4a5768">Market correction</text>
+      <text x="555" y="300" text-anchor="middle" font-size="10.5" fill="#4a5768">Practical adoption</text>
+      <text x="705" y="300" text-anchor="middle" font-size="10.5" fill="#4a5768">Steady productivity</text>
+      <text x="400" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#0e2a56">Time frame: 2 to 10 years</text>
+      <text x="28" y="160" font-size="11" fill="#4a5768" transform="rotate(-90 28 160)">Expectations →</text>
+    </svg>
+    <figcaption>Hover a stage for its definition. AI agents sit at the peak — a correction is coming.</figcaption>
+    <button class="fig-expand" aria-label="Expand figure" title="Expand">⤢</button>
+  </figure>
+
+  <div class="callout insight">
+    <span class="tag">Analyst insight</span>
+    The question is shifting from <em>"Can we use an agent?"</em> to <em>"Should we use an agent?"</em> Not every end-to-end process is a fit. As expectations normalize, the discipline is balancing risk and opportunity.
+  </div>
+
+  <div class="callout caution">
+    <span class="tag">Near-term outlook</span>
+    Market observers expect AI agents to enter a <b>near-term market correction</b>, driven by unpredictable costs, token usage, and unmet expectations. Organizations investing heavily at the peak may face a reckoning.
+  </div>
+
+  <h3>Adoption is outpacing readiness</h3>
+  <div class="statrow">
+    <div class="stat" style="display:flex; gap:18px; align-items:center;">
+      <svg width="96" height="96" viewBox="0 0 120 120" aria-label="78 percent">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#e4eaf3" stroke-width="12"/>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#eb9400" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="264.6 339.3" transform="rotate(-90 60 60)"/>
+        <text x="60" y="70" text-anchor="middle" font-size="28" font-weight="800" fill="#0e2a56">78%</text>
+      </svg>
+      <div class="lbl">of martech leaders have <b>already begun piloting or deploying</b> agentic technologies.</div>
+    </div>
+    <div class="stat" style="display:flex; gap:18px; align-items:center;">
+      <svg width="96" height="96" viewBox="0 0 120 120" aria-label="36 percent">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#e4eaf3" stroke-width="12"/>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#16376e" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="122.1 339.3" transform="rotate(-90 60 60)"/>
+        <text x="60" y="70" text-anchor="middle" font-size="28" font-weight="800" fill="#0e2a56">36%</text>
+      </svg>
+      <div class="lbl">report <b>readiness across talent, technical, and data foundations</b> for AI agent deployment.</div>
+    </div>
+  </div>
+  <div class="callout caution">
+    <span class="tag">The gap</span>
+    The vast majority are already experimenting, yet fewer than half have the foundations to do it well. Readiness — not enthusiasm — is the constraint.
+  </div>
+  <div class="callout aside">
+    <span class="tag">Source</span>
+    Illustrative sample benchmark figures used for this public portfolio demo.
+  </div>
+</section>
+
+<!-- ============ 07 TRENDS ============ -->
+<section id="trends">
+  <div class="kicker">07 · Trends</div>
+  <h2>Five key market trends</h2>
+  <p class="lede">Marketing is shifting from human-operated tools to agents that orchestrate across tools. Agents can't simply be layered onto existing processes — the work itself, and the operating model behind it, must be rethought. The question to ask: how do our operating models align with delivering to customers?</p>
+
+  <div class="callout insight">
+    <span class="tag">Analyst insight</span>
+    Favor <b>domain-specific partners</b>. Feed the system your business knowledge, encode constraints and rules directly into the tool, and embed brand context — agents can't act on your behalf without it.
+  </div>
+
+  <div class="trend">
+    <div class="tn">1</div>
+    <div>
+      <h3>Agentification is redefining marketing execution</h3>
+      <p>The shift from human-operated tools to agents orchestrating across tools — the foundation the remaining four trends build on.</p>
+    </div>
+  </div>
+  <div class="trend">
+    <div class="tn">2</div>
+    <div>
+      <h3>Competitive advantage is becoming domain-specific</h3>
+      <p>Generic AI capability is commoditizing. Winners will pair agents with deep domain knowledge, proprietary business context, and marketing-specific expertise.</p>
+    </div>
+  </div>
+  <div class="trend">
+    <div class="tn">3</div>
+    <div>
+      <h3>Interoperable, agent-ready modules are the new standard</h3>
+      <div class="callout ask">
+        <span class="tag">Practical translation</span>
+        Stop buying agents — start buying <b>agent readiness</b>. Ask every vendor: What's exposed via API? How do I get my data out? How well does this plug into an agentic ecosystem?
+      </div>
+    </div>
+  </div>
+  <div class="trend">
+    <div class="tn">4</div>
+    <div>
+      <h3>Value is shifting from software to outcomes</h3>
+      <p>The market is moving beyond copilots — humans in the loop at every step — toward end-to-end agents that own entire workflows. Value is measured by outcomes delivered, not seats licensed.</p>
+      <div class="callout caution">
+        <span class="tag">On outcome-based pricing</span>
+        Paying for leads instead of seats sounds like a buyer's win — but only if both sides agree on the outcome. Nail down: <b>what exactly is the unit</b>, <b>whose system of record is authoritative</b>, and <b>what happens when agent activity spikes</b>.
+      </div>
+    </div>
+  </div>
+  <div class="trend">
+    <div class="tn">5</div>
+    <div>
+      <h3>Financial governance is becoming critical</h3>
+      <p>Agent spend is hard to measure and introduces real cost volatility into the technology budget — with little mitigation tooling available today. Manage the financial implications <em>before</em> scaling, not after.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 QUADRANT ============ -->
+<section id="quadrant">
+  <div class="kicker">08 · The Big Unveil</div>
+  <h2>Emerging Market Grid: AI Agents in Marketing</h2>
+  <p class="lede">The central deliverable of the session — and a strong shortlist for where to start vendor evaluations in a crowded, noisy market.</p>
+
+  <div class="callout aside">
+    <span class="tag">Note on the format</span>
+    This is a <b>forward-looking market grid</b> rather than a mature-market scorecard. Rather than scoring current completeness of vision and ability to execute, this framework is forward-looking: it assesses <em>potential</em> to execute and <em>potential</em> for market disruption in an emerging market.
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 760 560" role="img" aria-label="Market quadrant plotting vendors by potential to execute and potential for market disruption">
+      <!-- quadrant fills -->
+      <rect x="90" y="40" width="320" height="230" fill="#dce9f9"/>
+      <rect x="410" y="40" width="320" height="230" fill="#c9ddf5"/>
+      <rect x="90" y="270" width="320" height="230" fill="#e8f0fb"/>
+      <rect x="410" y="270" width="320" height="230" fill="#dce9f9"/>
+      <!-- quadrant headers -->
+      <rect x="90" y="40" width="320" height="26" fill="#16376e"/>
+      <rect x="410" y="40" width="320" height="26" fill="#0e2a56"/>
+      <text x="250" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Pace Setters</text>
+      <text x="570" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Market Shapers</text>
+      <rect x="90" y="474" width="320" height="26" fill="#16376e"/>
+      <rect x="410" y="474" width="320" height="26" fill="#0e2a56"/>
+      <text x="250" y="492" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Specialists</text>
+      <text x="570" y="492" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Pioneers</text>
+      <!-- midlines -->
+      <line x1="410" y1="40" x2="410" y2="500" stroke="#fff" stroke-width="3"/>
+      <line x1="90" y1="270" x2="730" y2="270" stroke="#fff" stroke-width="3"/>
+      <!-- axes -->
+      <line x1="90" y1="500" x2="730" y2="500" stroke="#1c2530" stroke-width="1.5"/>
+      <line x1="90" y1="40" x2="90" y2="500" stroke="#1c2530" stroke-width="1.5"/>
+      <text x="410" y="530" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4a5768">Potential for Market Disruption →</text>
+      <text x="66" y="270" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4a5768" transform="rotate(-90 66 270)">Potential to Execute →</text>
+
+      <!-- illustrative sample vendors -->
+      <g class="vendor"><title>Stratos CRM — Market Shaper</title><circle cx="487" cy="123" r="5" fill="#0e2a56"/><text x="479" y="127" text-anchor="end" font-size="12.5" fill="#1c2530">Stratos CRM</text></g>
+      <g class="vendor"><title>Northwind Cloud — Market Shaper</title><circle cx="525" cy="118" r="5" fill="#0e2a56"/><text x="534" y="115" font-size="12.5" fill="#1c2530">Northwind Cloud</text></g>
+      <g class="vendor"><title>AetherCloud — Market Shaper</title><circle cx="532" cy="137" r="5" fill="#0e2a56"/><text x="541" y="141" font-size="12.5" fill="#1c2530">AetherCloud</text></g>
+      <g class="vendor"><title>Vellum Suite — Pace Setter</title><circle cx="372" cy="173" r="5" fill="#0e2a56"/><text x="364" y="177" text-anchor="end" font-size="12.5" fill="#1c2530">Vellum Suite</text></g>
+      <g class="vendor"><title>Kestrel ERP — Pace Setter</title><circle cx="346" cy="206" r="5" fill="#0e2a56"/><text x="338" y="210" text-anchor="end" font-size="12.5" fill="#1c2530">Kestrel ERP</text></g>
+      <g class="vendor"><title>VoxBridge — Specialist</title><circle cx="256" cy="291" r="5" fill="#0e2a56"/><text x="248" y="288" text-anchor="end" font-size="12.5" fill="#1c2530">VoxBridge</text></g>
+      <g class="vendor"><title>RelayFlow — Specialist</title><circle cx="276" cy="303" r="5" fill="#0e2a56"/><text x="268" y="313" text-anchor="end" font-size="12.5" fill="#1c2530">RelayFlow</text></g>
+      <g class="vendor"><title>Cadence Hub — Specialist</title><circle cx="340" cy="290" r="5" fill="#0e2a56"/><text x="348" y="287" font-size="12.5" fill="#1c2530">Cadence Hub</text></g>
+      <g class="vendor"><title>OptimaXP — Specialist</title><circle cx="346" cy="305" r="5" fill="#0e2a56"/><text x="354" y="315" font-size="12.5" fill="#1c2530">OptimaXP</text></g>
+      <g class="vendor"><title>SignalBase — Specialist</title><circle cx="263" cy="330" r="5" fill="#0e2a56"/><text x="255" y="334" text-anchor="end" font-size="12.5" fill="#1c2530">SignalBase</text></g>
+      <g class="vendor"><title>ReachData — Specialist</title><circle cx="244" cy="392" r="5" fill="#0e2a56"/><text x="253" y="396" font-size="12.5" fill="#1c2530">ReachData</text></g>
+      <g class="vendor"><title>Lumen Labs — Pioneer</title><circle cx="455" cy="322" r="5" fill="#0e2a56"/><text x="464" y="326" font-size="12.5" fill="#1c2530">Lumen Labs</text></g>
+    </svg>
+    <figcaption>Illustrative sample grid with fictional vendor names. Hover a point to highlight its quadrant.</figcaption>
+    <button class="fig-expand" aria-label="Expand figure" title="Expand">⤢</button>
+  </figure>
+
+  <div class="quad-legend">
+    <div class="ql">
+      <h4><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="6" height="6" fill="var(--brand-blue)"/><rect x="7" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="0" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/></svg>Pace Setters</h4>
+      <div class="who"><span class="vchip">Vellum Suite</span><span class="vchip">Kestrel ERP</span></div>
+      <p>Reliable solutions at scale, with strength in <b>governance and operational efficiency</b>. A fit for organizations prioritizing stability and enterprise-grade controls over cutting-edge disruption.</p>
+    </div>
+    <div class="ql">
+      <h4><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="0" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="0" width="6" height="6" fill="var(--brand-blue)"/></svg>Market Shapers</h4>
+      <div class="who"><span class="vchip">Northwind Cloud</span><span class="vchip">AetherCloud</span><span class="vchip">Stratos CRM</span></div>
+      <p>Combine the scale to execute with the power to <b>redefine the market itself</b> — setting standards, influencing the broader ecosystem, and driving enterprise-wide adoption through platform dominance and existing customer relationships.</p>
+    </div>
+    <div class="ql">
+      <h4><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="0" y="7" width="6" height="6" fill="var(--brand-blue)"/><rect x="7" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/></svg>Specialists</h4>
+      <div class="who"><span class="vchip">Cadence Hub</span><span class="vchip">OptimaXP</span><span class="vchip">VoxBridge</span><span class="vchip">RelayFlow</span><span class="vchip">SignalBase</span><span class="vchip">ReachData</span></div>
+      <p>Address specific marketing needs within defined market segments. Best for <b>well-scoped, targeted use cases</b> rather than broad enterprise-wide agentic ambitions.</p>
+    </div>
+    <div class="ql">
+      <h4><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="7" width="6" height="6" fill="var(--brand-blue)"/><rect x="0" y="7" width="6" height="6" fill="var(--blue-mid)" class="test"/><rect x="7" y="0" width="6" height="6" fill="var(--blue-mid)" class="test"/></svg>Pioneers</h4>
+      <div class="who"><span class="vchip">Lumen Labs</span></div>
+      <p>Driving innovation through emerging agentic systems — strong contextual capabilities and <b>high disruptive potential</b>. As a buyer, <b>validate readiness</b>: pioneer status signals ambition, not proven enterprise-scale deployment.</p>
+    </div>
+  </div>
+
+  <div class="callout insight">
+    <span class="tag">Strategic guidance</span>
+    Marketing won't navigate this alone — set foundations now with <b>IT, legal, and finance</b>. Prioritize vendors that scale from individual productivity → operational scale → business impact, faster. Default to existing vendor relationships where possible; work with IT to identify which current vendors can already accelerate what you need.
+  </div>
+</section>
+
+<!-- ============ 09 STRATEGIES ============ -->
+<section id="strategies">
+  <div class="kicker">09 · Strategies</div>
+  <h2>Three vendor strategies</h2>
+  <p class="lede">Vendors are approaching the agent opportunity from three directions. Each carries a distinct advantage — and a distinct risk.</p>
+
+  <div class="strat-cols wide">
+    <div class="strat-col">
+      <h4>Inside-out</h4>
+      <div class="tagline">Embedding agents into existing platforms and processes</div>
+      <dl>
+        <dt>Who</dt><dd>CRM &amp; ERP suites — Stratos CRM, Cadence Hub, Kestrel ERP</dd>
+        <dt>Strategy</dt><dd>Embed agentic capabilities directly into core workflows</dd>
+        <dt>Advantage</dt><dd>Extends familiar platforms, maximizes existing investments — works with the tools and workflows you already have</dd>
+        <dt>Risk</dt><dd class="risk">Limited innovation beyond each vendor's "walled garden"</dd>
+      </dl>
+    </div>
+    <div class="strat-col">
+      <h4>Outside-in</h4>
+      <div class="tagline">Foundational models and secure cloud for scalable AI agents</div>
+      <dl>
+        <dt>Who</dt><dd>Cloud &amp; model platforms — Northwind Cloud, AetherCloud, Lumen Labs</dd>
+        <dt>Strategy</dt><dd>Provide foundational AI models and secure cloud infrastructure for agentic scale</dd>
+        <dt>Advantage</dt><dd>Enables custom, agent-driven applications and new business processes</dd>
+        <dt>Risk</dt><dd class="risk">Architectural complexity and heavy change management — one of the greatest barriers to adoption. <b>Assess organizational readiness before committing.</b></dd>
+      </dl>
+    </div>
+    <div class="strat-col">
+      <h4>Middle-out</h4>
+      <div class="tagline">Domain-specific agents that extend existing workflows</div>
+      <dl>
+        <dt>Who</dt><dd>Domain specialists — Vellum Suite, SignalBase, OptimaXP, VoxBridge, ReachData, RelayFlow</dd>
+        <dt>Strategy</dt><dd>Deliver domain-specific agentic solutions that extend existing workflows</dd>
+        <dt>Advantage</dt><dd>Deep, purpose-built capabilities for creative, commerce, and intent orchestration</dd>
+        <dt>Risk</dt><dd class="risk">May require an additional orchestration layer for end-to-end execution</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 PROVE ============ -->
+<section id="prove">
+  <div class="kicker">10 · Scrutiny</div>
+  <h2>What vendors still need to prove</h2>
+  <p class="lede">Four open proof points — turn each into a question for your next vendor meeting.</p>
+
+  <div class="qa-list">
+    <div class="qa"><b>Governance in complex interactions.</b><span class="why">"How does your solution maintain governance and guardrails when agents operate across complex, multi-step interactions?"</span></div>
+    <div class="qa"><b>Industry-specific execution.</b><span class="why">"Can you show proof of execution in our industry — measurable outcomes, not just case studies?"</span></div>
+    <div class="qa"><b>Cross-vendor systems, not siloed tools.</b><span class="why">"How does your agent work across tools and vendors outside your own ecosystem?"</span></div>
+    <div class="qa"><b>Deep integrations and partnerships.</b><span class="why">"What integrations and partner relationships do you have that are relevant to our stack?"</span></div>
+  </div>
+</section>
+
+<!-- ============ 11 PREDICTIONS ============ -->
+<section id="predictions">
+  <div class="kicker">11 · Outlook</div>
+  <h2>Where the market heads in 3–5 years</h2>
+  <p class="lede">Two illustrative 3–5 year market scenarios, each presented with the case for and against.</p>
+
+  <div class="pred">
+    <div class="head">
+      <div class="yr">Prediction · by 2030</div>
+      <div class="stmt"><b>~55%</b> of marketing leaders will connect martech to an enterprise-wide data fabric for martech unification, interoperability, and AI orchestration.</div>
+    </div>
+    <div class="cols">
+      <div class="col will">
+        <h5>Why it will happen</h5>
+        <ul>
+          <li>Martech scale exceeds human coordination</li>
+          <li>AI value depends on unified, governed data</li>
+          <li>Data fabric enables capability swapping, innovation, and reduced replatforming risk</li>
+        </ul>
+      </div>
+      <div class="col wont">
+        <h5>Why it won't happen</h5>
+        <ul>
+          <li>Platform lock-in may outlast architectural ambition</li>
+          <li>Data fabric readiness is uneven</li>
+          <li>Agentic AI raises governance and trust concerns</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="pred">
+    <div class="head">
+      <div class="yr">Prediction · by 2029</div>
+      <div class="stmt"><b>36%</b> of marketing technology vendors will support direct agent-to-agent interactions and API-based AI integrations, reducing engagement on traditional channels.</div>
+    </div>
+    <div class="cols">
+      <div class="col will">
+        <h5>Why it will happen</h5>
+        <ul>
+          <li>APIs are becoming more important than channels</li>
+          <li>Agent-driven discovery reshapes the top of funnel</li>
+          <li>A2A protocols are maturing fast</li>
+        </ul>
+      </div>
+      <div class="col wont">
+        <h5>Why it won't happen</h5>
+        <ul>
+          <li>Traditional channels still dominate revenue flows</li>
+          <li>A2A standards may fragment before converging</li>
+          <li>Many brands are not AI-ready operationally</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout ask">
+    <span class="tag">No-regrets move</span>
+    Structure your content and expose it through APIs. It serves human customers today and is necessary for AI-driven interactions tomorrow — a rare case where the right action is the same in either scenario.
+  </div>
+</section>
+
+<!-- ============ 12 PLAN ============ -->
+<section id="plan">
+  <div class="kicker">12 · Execution</div>
+  <h2>Action plan for the CMO</h2>
+  <p class="lede">Three horizons, from this week to next year.</p>
+
+  <div class="plan-grid">
+    <div class="plan p1">
+      <div class="when">Monday morning</div>
+      <ul>
+        <li><b>Communicate</b> to leadership that AI agents are a strategic capability shift, not just a productivity experiment</li>
+        <li><b>Draft</b> an AI agent readiness snapshot</li>
+        <li><b>Establish</b> guardrails for experimentation</li>
+      </ul>
+    </div>
+    <div class="plan p2">
+      <div class="when">Next 90 days</div>
+      <ul>
+        <li><b>Identify</b> 1–2 appropriate use cases</li>
+        <li><b>Make</b> your martech agent-ready — expose APIs so agents can access your data</li>
+        <li><b>Establish</b> agent governance and financial controls</li>
+        <li><b>Test</b> vendors' agent readiness</li>
+      </ul>
+    </div>
+    <div class="plan p3">
+      <div class="when">Next 12 months</div>
+      <ul>
+        <li><b>Scale</b> selectively</li>
+        <li><b>Invest</b> in proprietary advantage</li>
+        <li><b>Evolve</b> operating models and skills</li>
+        <li><b>Rebalance</b> the martech portfolio</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPENDIX ============ -->
+<section id="appendix">
+  <div class="kicker">Appendix</div>
+  <h2>Every vendor question from this session</h2>
+  <p class="lede">Bring this list to your next vendor meeting.</p>
+
+  <div class="qa-list">
+    <div class="qa">How many steps can your agent complete before a human has to intervene?<span class="why">Roughly two-thirds of production agents are limited to fewer than 10 steps — pressure-test "runs unattended for hours" claims.</span></div>
+    <div class="qa">Which of the five agent capabilities do you actually deliver — and does the price reflect that?<span class="why">Most products deliver 2–3 of 5. Pay for 2 of 5, not 5 of 5.</span></div>
+    <div class="qa">What is exposed via API?<span class="why">Buy agent readiness, not just agents.</span></div>
+    <div class="qa">How do I get my data out?<span class="why">Interoperability and portability are the new standard.</span></div>
+    <div class="qa">For outcome-based pricing: what exactly is the unit?<span class="why">Alignment on the outcome definition must precede the contract.</span></div>
+    <div class="qa">Whose system of record is authoritative when our numbers disagree?</div>
+    <div class="qa">What happens to cost when agent activity spikes?<span class="why">Agent costs are highly unpredictable — protect against runaway spend.</span></div>
+    <div class="qa">How do you maintain governance and guardrails across complex, multi-step interactions?</div>
+    <div class="qa">Can you show measurable outcomes in our specific industry — not just case studies?</div>
+    <div class="qa">How does your agent work across tools and vendors outside your own ecosystem?</div>
+    <div class="qa">What deep integrations and partnerships do you have that are relevant to our stack?</div>
+  </div>
+
+  <footer class="page-end">
+    <p>Adapted from personal notes and interpretation of an external industry presentation, rebuilt as a single-file HTML/CSS/SVG document for easier reading and sharing than a static slide deck. Vendor placements, projections, and survey percentages in this public demo have been replaced with illustrative sample data.</p>
+  </footer>
+</section>
+
+</div>
+</main>
+</div>
+
+<div class="fig-overlay" id="figOverlay" role="dialog" aria-modal="true" hidden>
+  <button class="fig-close" aria-label="Close">✕</button>
+  <div class="fig-stage"></div>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('figOverlay');
+  var stage = overlay.querySelector('.fig-stage');
+  var closeButton = overlay.querySelector('.fig-close');
+  var previousFocus = null;
+
+  function rewriteCloneIds(clone) {
+    var idMap = {};
+    clone.querySelectorAll('[id]').forEach(function (element) {
+      var oldId = element.id;
+      var newId = oldId + '-lb';
+      idMap[oldId] = newId;
+      element.id = newId;
+    });
+    clone.querySelectorAll('*').forEach(function (element) {
+      Array.prototype.slice.call(element.attributes).forEach(function (attribute) {
+        var value = attribute.value;
+        Object.keys(idMap).forEach(function (oldId) {
+          value = value.replace(new RegExp('url\\(#' + oldId + '\\)', 'g'), 'url(#' + idMap[oldId] + ')');
+          if ((attribute.name === 'href' || attribute.name === 'xlink:href') && value === '#' + oldId) {
+            value = '#' + idMap[oldId];
+          }
+        });
+        attribute.value = value;
+      });
+    });
+  }
+
+  function openFigure(button) {
+    previousFocus = button;
+    var clone = button.parentElement.cloneNode(true);
+    rewriteCloneIds(clone);
+    stage.replaceChildren(clone);
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeButton.focus();
+  }
+
+  function closeFigure() {
+    overlay.hidden = true;
+    stage.replaceChildren();
+    document.body.style.overflow = '';
+    if (previousFocus) previousFocus.focus();
+    previousFocus = null;
+  }
+
+  document.querySelectorAll('.fig-expand').forEach(function (button) {
+    button.addEventListener('click', function () { openFigure(button); });
+  });
+  closeButton.addEventListener('click', closeFigure);
+  overlay.addEventListener('click', function (event) {
+    if (event.target === overlay) closeFigure();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (!overlay.hidden && event.key === 'Escape') closeFigure();
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section, header.hero'));
+
+  // while a nav click is smooth-scrolling, ignore observer-driven updates for passing sections
+  var lockToClick = false;
+  var lockFallback = null;
+  var visible = {};
+
+  function applyFromVisible() {
+    var best = null, bestRatio = 0;
+    sections.forEach(function (s) {
+      var r = visible[s.id] || 0;
+      if (r > bestRatio) { bestRatio = r; best = s.id; }
+    });
+    if (best && map[best]) setActive(best);
+  }
+
+  function releaseLock() {
+    if (!lockToClick) return;
+    lockToClick = false;
+    if (lockFallback) { clearTimeout(lockFallback); lockFallback = null; }
+    applyFromVisible();
+  }
+
+  // release only after scrolling has paused, so we never latch onto a section mid-scroll
+  function scheduleIdleRelease() {
+    if (lockFallback) clearTimeout(lockFallback);
+    lockFallback = setTimeout(releaseLock, 150);
+  }
+
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (map[id]) {
+      map[id].classList.add('active');
+      // reflect the current section in the URL without adding history entries or scrolling
+      var hash = '#' + id;
+      if (location.hash !== hash) {
+        history.replaceState(null, '', hash);
+      }
+      // keep active nav item visible in scrollable nav (mobile)
+      if (map[id].scrollIntoView && window.innerWidth <= 900) {
+        map[id].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      }
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+      if (lockToClick) return;
+      applyFromVisible();
+    }, { rootMargin: '-15% 0px -55% 0px', threshold: [0, .1, .25, .5, .75] });
+    sections.forEach(function (s) { if (s.id) io.observe(s); });
+  }
+
+  // Fallback + immediate highlight on click
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      lockToClick = true;
+      setActive(a.getAttribute('href').slice(1));
+      // covers the case where the target is already in view and no scroll fires
+      scheduleIdleRelease();
+    });
+  });
+
+  // keep the lock alive while the smooth scroll is still moving
+  window.addEventListener('scroll', function () {
+    if (lockToClick) scheduleIdleRelease();
+  }, { passive: true });
+
+  // release the lock and re-sync the highlight once the smooth scroll finishes
+  window.addEventListener('scrollend', releaseLock);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cozy Season — The Cabin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+html,body{margin:0;height:100%;background:#07040a;overflow:hidden;font-family:Georgia,serif;color:#f4dfbd;overscroll-behavior:none}
+#app{position:absolute;inset:0}#app canvas{touch-action:none;display:block}
+#ui{transition:opacity .8s}#ui.idle{opacity:0}
+#title{position:fixed;left:40px;top:34px;pointer-events:none}
+#title .t{font-size:30px;color:#f4dfbd;text-shadow:0 2px 14px #000}
+#title .t small{display:block;font-size:13px;letter-spacing:5px;text-transform:uppercase;opacity:.7;margin-top:8px}
+#tq{position:fixed;left:40px;bottom:40px;pointer-events:auto;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;border:1px solid rgba(224,164,88,.55);background:rgba(24,12,6,.6);color:#ffe2b0;cursor:pointer;text-align:left;transition:.3s;backdrop-filter:blur(6px)}
+#tq:hover{background:rgba(224,164,88,.22);border-color:#e0a458}
+#tq .ring{width:30px;height:30px;transform:rotate(-90deg);flex:none}
+#tq .ring circle{fill:none;stroke-width:3}#tq .ring .bg{stroke:rgba(224,164,88,.25)}
+#tq .ring .fg{stroke:#e0a458;stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:88;transition:stroke-dashoffset .9s ease}
+#tq .lbl{font:11px Georgia;letter-spacing:3px;text-transform:uppercase;color:#e0a458;line-height:1.2}
+#tq .lbl small{display:block;font-size:12px;letter-spacing:1px;text-transform:none;color:#ffe2b0;opacity:.8;margin-top:2px}
+#tq::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,235,180,.45) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;pointer-events:none}
+#tq.bump::after{animation:tqshine 1.1s ease}
+#tq.bump{animation:tqglow 1.1s ease}
+@keyframes tqshine{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes tqglow{0%{box-shadow:0 0 0 0 rgba(224,164,88,.7)}60%{box-shadow:0 0 22px 6px rgba(224,164,88,.35)}100%{box-shadow:0 0 0 0 rgba(224,164,88,0)}}
+.btn{position:fixed;width:44px;height:44px;border-radius:50%;border:1px solid rgba(224,164,88,.7);background:rgba(24,12,6,.55);color:#ffe2b0;font-size:15px;cursor:pointer;display:grid;place-items:center;opacity:.55;transition:.3s;backdrop-filter:blur(4px)}
+.btn:hover{opacity:1;background:rgba(224,164,88,.25)}
+.btn:focus{outline:none}.btn:focus-visible{outline:2px solid #ffe2b0;outline-offset:2px}
+#play{right:40px;bottom:40px}#fs{right:40px;top:36px}
+#play .pause{display:none}#play:hover .pause{display:block}#play:hover .eq{display:none}
+#panel{position:fixed;top:0;right:0;height:100%;width:min(460px,94vw);padding:44px 36px 36px;box-sizing:border-box;overflow:auto;background:linear-gradient(180deg,rgba(28,14,8,.97),rgba(13,7,4,.99));border-left:1px solid rgba(224,164,88,.45);transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:-30px 0 60px rgba(0,0,0,.5);color:#f4dfbd;display:flex;flex-direction:column}
+#panel.open{transform:none}
+#panel h2{margin:0 0 4px;font-weight:normal;font-size:30px;color:#ffe2b0}
+#panel .sub{font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:.55;margin-bottom:22px}
+#close{position:absolute;right:22px;top:20px;background:none;border:0;color:#e0a458;font-size:26px;cursor:pointer}
+#list{flex:1}
+.item{border-radius:12px;background:rgba(42,23,13,.4);margin-bottom:8px;overflow:hidden;border:1px solid transparent;transition:background .3s,border-color .3s}
+.item:hover{background:rgba(42,23,13,.75)}.item.open{background:rgba(42,23,13,.8);border-color:rgba(224,164,88,.35)}
+.banner{display:flex;align-items:flex-start;gap:14px;padding:10px 12px;cursor:pointer}
+.thumb{width:44px;height:64px;border-radius:2px;flex:none;position:relative;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:3px;font-size:6px;line-height:1.25;letter-spacing:.3px;text-transform:uppercase;color:#f4dfbd;overflow:hidden}
+.thumb img+.t{display:none}
+.txt{flex:1;min-width:0;padding-top:5px}
+.banner b{display:block;font-weight:normal;font-size:15px;color:#ffe2b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner .m{font-size:11px;opacity:.6;margin-top:2px}.banner .r{font-size:11px;color:#e0a458;margin-top:2px}
+.seen{width:18px;flex:none;text-align:center;color:#e0a458;font-size:12px;opacity:0;transition:opacity .4s}.item.viewed .seen{opacity:.5}
+.dwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.dwrap.show{grid-template-rows:1fr}
+.detail{overflow:hidden;min-height:0}
+.detail .inner{padding:10px 0 2px}
+.detail .blurb{font-size:12.5px;line-height:1.55;opacity:.88}
+.detail a{display:inline-block;margin-top:12px;color:#e0a458;font-size:12px;text-decoration:none;border:1px solid rgba(224,164,88,.5);padding:6px 12px;border-radius:14px}
+.detail a:hover{background:rgba(224,164,88,.2)}
+.jhead{font-size:38px;color:#ffe2b0;margin:6px 0 2px}.jsub{font-size:12px;opacity:.6;margin-bottom:26px}
+.jsec{margin-top:22px}.jsec h4{margin:0 0 10px;font-weight:normal;font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:.55}
+.jrow{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(42,23,13,.4);margin-bottom:6px;font-size:14px}
+.jrow .n{color:#ffe2b0}.jrow .c{font-size:12px;color:#e0a458}.jrow .mini{width:110px;height:4px;border-radius:2px;background:#2a170d;overflow:hidden;margin-left:14px}.jrow .mini i{display:block;height:100%;background:#e0a458}
+.jrow.hidden .n{opacity:.4}.jrow.hidden .c{opacity:.6}.jrow.hidden .n.dots{letter-spacing:4px}
+.jrow.found .n::before{content:'✓ ';color:#e0a458}
+.eq{display:flex;align-items:flex-end;gap:2px;height:16px}
+.eq i{display:block;width:3px;background:#ffe2b0;border-radius:1px;animation:eq 1.1s ease-in-out infinite;transform-origin:bottom}
+.eq i:nth-child(1){height:40%;animation-duration:.9s}.eq i:nth-child(2){height:100%;animation-delay:-.3s}
+.eq i:nth-child(3){height:60%;animation-duration:1.3s;animation-delay:-.6s}.eq i:nth-child(4){height:80%;animation-delay:-.15s;animation-duration:1s}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+#toasts{position:fixed;left:50%;top:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;z-index:5}
+.toast{position:relative;width:min(560px,92vw);aspect-ratio:3.2/1;display:grid;place-items:center;text-align:center;opacity:0;animation:toast 5s ease forwards}
+.toast .frame{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,190,90,.55))}
+.toast .frame .st{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}
+.toast .bg{position:absolute;inset:17% 7.5%;background:radial-gradient(ellipse at 50% 50%,rgba(60,32,12,.9),rgba(18,9,4,.85));border-radius:6px}
+.toast .txt{position:relative}
+.toast small{display:block;font-size:12px;letter-spacing:6px;text-transform:uppercase;color:#e0a458;margin-bottom:6px;text-shadow:0 0 10px rgba(255,200,120,.6)}
+.toast .big{font-size:34px;line-height:1.1;background:linear-gradient(180deg,#fff2c8 0%,#f3c86a 45%,#b67a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a3a12) drop-shadow(0 0 14px rgba(255,190,90,.55))}
+.toast.sm .big{font-size:17px;letter-spacing:.3px}
+.toast .shine{position:absolute;inset:17% 7.5%;border-radius:6px;background:linear-gradient(115deg,transparent 40%,rgba(255,235,180,.35) 50%,transparent 60%);background-size:250% 100%;animation:shine 1.6s ease .3s 1}
+.sp{position:absolute;width:6px;height:6px;background:#ffe9b0;border-radius:50%;box-shadow:0 0 8px 2px rgba(255,210,120,.9);opacity:0;animation:spark 1.4s ease-out forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(-24px) scale(.92)}8%,84%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes shine{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+#loader{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 60%,#2a1409,#0a0503 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#f4dfbd;transition:opacity 1.6s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader .lt{font-size:34px;text-align:center;text-shadow:0 2px 20px rgba(255,160,80,.35)}
+#loader .lt small{display:block;font-size:12px;letter-spacing:5px;text-transform:uppercase;opacity:.65;margin-top:10px}
+.lbar{width:min(320px,70vw);height:3px;border-radius:2px;background:rgba(224,164,88,.18);overflow:hidden;margin-top:10px}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b45a1a,#f3b24a,#ffe2b0);box-shadow:0 0 12px rgba(255,190,90,.8);transition:width .4s ease}
+.lhint{font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.45}
+/* ---- phones and tablets ---- */
+@media (max-width:820px),(pointer:coarse){
+ #panel{top:auto;bottom:0;left:0;right:0;width:100%;height:auto;max-height:82vh;border-left:0;border-top:1px solid rgba(224,164,88,.45);border-radius:18px 18px 0 0;transform:translateY(100%);padding:26px 20px 30px;box-shadow:0 -20px 50px rgba(0,0,0,.5);z-index: 6}
+ #panel.open{transform:none}
+ #title{left:20px;top:18px}#title .t{font-size:22px}#title .t small{font-size:10px;letter-spacing:3px}
+ #tq{left:20px;bottom:22px;padding:6px 12px 6px 8px}#tq .lbl{font-size:10px}#tq .lbl small{font-size:11px}
+ #play{right:20px;bottom:22px}#fs{display:none}
+ .toast{width:94vw}.toast .big{font-size:24px}.toast small{font-size:10px;letter-spacing:4px}
+ .banner b{font-size:14px}#loader .lt{font-size:26px}}
+ .banner:focus-visible{outline:2px solid #ffe2b0;outline-offset:-2px;border-radius:12px}
+ .plaque{position:relative;overflow:hidden;margin:4px 0 26px;padding:18px 22px 16px;border-radius:12px;border:1px solid rgba(224,164,88,.7);background:radial-gradient(ellipse at 50% 0%,rgba(90,50,20,.75),rgba(24,12,6,.92));box-shadow:0 0 26px rgba(224,164,88,.18),inset 0 0 0 1px rgba(255,235,180,.08)}
+ .plaque small{display:block;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#e0a458;margin-bottom:6px}
+ .plaque h3{margin:0 0 10px;font-weight:normal;font-size:22px;background:linear-gradient(180deg,#fff2c8,#f3c86a 50%,#b67a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #5a3a12)}
+ .plaque p{margin:0;font-size:13px;line-height:1.55;opacity:.88}
+ .plaque .sig{margin-top:10px;color:#e0a458;font-style:italic;opacity:1}
+ .plaque::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,235,180,.4) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;animation:plaqueShine 1.4s ease .25s 1}
+@keyframes plaqueShine{from{background-position:120% 0}to{background-position:-20% 0}}
+</style></head><body>
+<div id="app"></div>
+<div id="loader"><div class="lt">Cozy Season<small>Lighting the cabin</small></div><div class="lbar"><i id="lfill"></i></div><div class="lhint" id="lhint">settling in…</div></div>
+<div id="toasts"></div>
+<div id="ui">
+ <div id="title"><div class="t">Cozy Season<small>Watch · Listen · Read · Play</small></div></div>
+ <button id="tq" aria-label="Open the cabin journal"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" class="bg"/><circle cx="18" cy="18" r="14" class="fg" id="ringfg"/></svg><span class="lbl">Cabin Journal<small id="tqp"></small></span></button>
+ <button id="play" class="btn" aria-label="Play ambience"></button>
+ <button id="fs" class="btn" aria-label="Full screen"></button>
+</div>
+<aside id="panel"><button id="close">×</button><h2 id="ptitle"></h2><div class="sub" id="psub"></div><div id="list"></div></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-filters@5.3.0/dist/browser/pixi-filters.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+PIXI.settings.PRECISION_FRAGMENT='highp';
+
+/* ================= DATA ================= */
+const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<820;
+const CATS={watch:{title:'Watch',sub:'the television'},listen:{title:'Listen',sub:'the record player'},read:{title:'Read',sub:'the bookshelves'},play:{title:'Play',sub:'the controllers'},go:{title:'Experience',sub:'postcards on the mantel'}};
+const FRAME_SVG=`<svg class="frame" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg"><defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".4" stop-color="#e9b85a"/><stop offset=".7" stop-color="#b47a28"/><stop offset="1" stop-color="#f6d98a"/></linearGradient>
+ <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+ <g fill="none" stroke="url(#gold)"><rect x="34" y="26" width="572" height="148" rx="4" stroke-width="2.4"/><rect x="42" y="34" width="556" height="132" rx="2" stroke-width="1" opacity=".75"/>
+  <rect x="34" y="26" width="572" height="148" rx="4" stroke-width="6" opacity=".4" filter="url(#glow)"/></g>
+ <g fill="url(#gold)" stroke="#5a3a12" stroke-width=".8"><path d="M320 14 L330 26 L320 38 L310 26Z"/><path d="M320 162 L330 174 L320 186 L310 174Z"/></g>
+ <g fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round"><path d="M332 26 c14 -10 30 -10 44 0 M308 26 c-14 -10 -30 -10 -44 0 M332 174 c14 10 30 10 44 0 M308 174 c-14 10 -30 10 -44 0"/></g>
+ <g class="st" fill="#fff3cf"><path d="M90 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z"/><path d="M550 170 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z"/></g></svg>`;
+const toast=(kind,text,small)=>{const t=document.createElement('div');t.className='toast'+(small?' sm':'');
+ let sparks='';for(let i=0;i<22;i++){const a=Math.random()*6.28,d=60+Math.random()*120;sparks+=`<i class="sp" style="left:${20+Math.random()*60}%;top:${30+Math.random()*40}%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;animation-delay:${Math.random()*.5}s"></i>`}
+ t.innerHTML=`<div class="bg"></div>${FRAME_SVG}<div class="shine"></div>${sparks}<div class="txt"><small>${kind}</small><div class="big">${text}</div></div>`;
+ document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),5100);
+ if(typeof wake==='function')wake()};
+const OBJ=[{key:'watch',rgb:[255,0,0],rect:[.40,.51,.10,.13]},{key:'listen',rgb:[0,255,0],rect:[.01,.64,.16,.22]},{key:'read',rgb:[0,0,255],rect:[.89,.08,.105,.86]},
+ {key:'play',rgb:[255,255,0],rect:[.31,.81,.12,.17]},{key:'go',rgb:[0,255,255],rect:[.695,.395,.19,.07]},{key:'read',rgb:[255,0,255],rect:[.21,.34,.10,.17]}];
+// Fields: id, cat, title, author/creator, year, kind, isbn (Open Library cover), by (recommender), color, link, linkLabel, blurb
+const ITEMS=[
+ {id:'vibe',cat:'read',title:'Vibe',author:'Adam Grant',year:'2026',kind:'nonfiction',isbn:'9798217059706',by:'Claire Bennett',color:'#2f4858',link:'https://openlibrary.org/isbn/9798217059706',linkLabel:'Find this book',
+  blurb:'The Wharton psychologist turns to chemistry between people: why some bonds spark fast, why similarity isn’t required, and how to build closer ties in a lonely, screen-first world. Sorts the people in your life into allies, pals, and companions.'},
+ {id:'sublime',cat:'read',title:'The Law of the Sublime',author:'Robert Greene',year:'2026',kind:'nonfiction · releases Nov 10',isbn:'9781984881045',by:'Claire Bennett',color:'#8c3b2b',link:'https://www.penguinrandomhouse.com/books/634294/the-law-of-the-sublime-by-robert-greene/',linkLabel:'Find this book',
+  blurb:'From the author of The 48 Laws of Power, a roadmap to awe: stories of near-death encounters and radical shifts in perception, with exercises for seeing the strangeness of being alive and finding wonder in the everyday.'},
+ {id:'shady',cat:'read',title:'Shady Hollow',author:'Juneau Black',year:'2015–',kind:'cozy mystery series',isbn:'9780593315712',by:'Nora Alvarez',color:'#3f5a4a',link:'https://openlibrary.org/isbn/9780593315712',linkLabel:'Find this book',
+  blurb:'In a woodland village where bears run the police and a raven keeps the bookshop, a curmudgeonly toad turns up dead and fox reporter Vera Vixen won’t let it lie. Beatrix Potter meets Agatha Christie, by a two-author duo writing under one name.'},
+ {id:'witch',cat:'read',title:'The Witch',author:'Freida McFadden',year:'2026',kind:'supernatural thriller',isbn:'9781615958672',by:'Claire Bennett',color:'#1d1a2e',link:'https://www.freidamcfadden.com/books/standalone-thrillers/the-witch/',linkLabel:'Find this book',
+  blurb:'Newly jobless, Julia retreats to Pemberton, her family’s 1660 estate in rural Massachusetts, where the grandfather clock stops at 3:41 every night and a voice cries in the hall. Alternating with 1692, when a woman of the house faced a witch trial. The Housemaid author’s first foray into the supernatural, released this month.'},
+ {id:'carl',cat:'read',title:'Dungeon Crawler Carl',author:'Matt Dinniman',year:'2020–',kind:'sci-fi comedy series',isbn:'9780593820247',by:'Devon Brooks',color:'#c0562f',link:'https://openlibrary.org/isbn/9780593820247',linkLabel:'Find this book',
+  blurb:'Aliens flatten Earth and turn the survivors into contestants on a galaxy-wide game show. Coast Guard vet Carl descends the dungeon with his ex’s prize-winning cat, Princess Donut, who can now talk. Started on Royal Road, now a fourteen-million-copy phenomenon.'},
+ {id:'petal',cat:'read',title:'The Fifth Petal',author:'Brunonia Barry',year:'2017',kind:'mystery',isbn:'9781101905609',by:'Tessa Morales',color:'#6a3d6e',link:'https://openlibrary.org/isbn/9781101905609',linkLabel:'Find this book',
+  blurb:'Halloween night in modern Salem: a teenager dies mysteriously and the police chief reopens a 25-year-old triple murder of women descended from the accused witches of 1692. Suspense with a thread of the supernatural, from a Salem local.'},
+ {id:'hitchhiker',cat:'read',title:"The Hitchhiker's Guide to the Galaxy",author:'Douglas Adams',year:'1979',kind:'sci-fi comedy',isbn:'9780345391803',by:'Liam O\'Connor',color:'#264653',link:'https://openlibrary.org/isbn/9780345391803',linkLabel:'Find this book',
+  blurb:'Seconds before Earth is demolished for a hyperspace bypass, Arthur Dent is rescued by his friend Ford Prefect, a researcher for the galaxy’s most useful book. Towels, depressed robots, and the answer to everything. Don’t panic.'},
+ {id:'midnight',cat:'read',title:'The Midnight Library',author:'Matt Haig',year:'2020',kind:'novel',isbn:'9780525559474',by:'Maya Patel',color:'#2b2b5e',link:'https://openlibrary.org/isbn/9780525559474',linkLabel:'Find this book',
+  blurb:'Between life and death sits a library where every book is a life Nora Seed might have lived. She tries them on one by one, chasing the version where she gets it right. Gentle, warm, and quietly profound.'},
+ {id:'moments',cat:'read',title:'The Power of Moments',author:'Chip Heath & Dan Heath',year:'2017',kind:'nonfiction',isbn:'9781501147760',by:'Rachel Kim',color:'#d9a441',link:'https://openlibrary.org/isbn/9781501147760',linkLabel:'Find this book',
+  blurb:'Why certain experiences lodge in memory while years blur past, and how to engineer more of them: elevation, insight, pride, and connection. Useful for anyone who designs experiences for other people, which is to say all of us.'},
+ {id:'carrie',cat:'watch',title:'Carrie',author:'Brian De Palma',year:'1976',kind:'film',by:'Owen Fletcher',color:'#7a1f1f',link:'https://www.justwatch.com/us/search?q=Carrie%201976',linkLabel:'Where to watch',
+  blurb:'Sissy Spacek is the bullied, sheltered teenager whose telekinesis finally answers back on prom night. De Palma’s adaptation of Stephen King’s first novel is still the definitive one: lurid, sad, and ending with the jump-scare that taught every horror film after it.'},
+ {id:'obx',cat:'watch',title:'Outer Banks',author:'Josh Pate, Jonas Pate & Shannon Burke',year:'2020–2026',kind:'series · 5 seasons',by:'Lucas Grant',color:'#1f5f7a',link:'https://www.justwatch.com/us/search?q=Outer%20Banks',linkLabel:'Where to watch',
+  blurb:'Treasure hunting, class war, and sunburn on a North Carolina island, where the working-class Pogues chase a legendary gold shipment and feud with the wealthy Kooks. The fifth and final season landed this August, so the whole ride is now bingeable start to finish.'},
+ {id:'gilmore',cat:'watch',title:'Gilmore Girls',author:'Amy Sherman-Palladino',year:'2000–2007',kind:'series · 7 seasons',by:'Elena Vance',color:'#7a4a1f',link:'https://www.justwatch.com/us/search?q=Gilmore%20Girls',linkLabel:'Where to watch',
+  blurb:'A single mother and her bookish daughter trade rapid-fire banter through the seasons in Stars Hollow, a Connecticut town where every week is a festival. The autumn episodes are the platonic ideal of sweater weather, which is why the internet re-watches it every October.'},
+ {id:'ouat',cat:'watch',title:'Once Upon a Time',author:'Edward Kitsis & Adam Horowitz',year:'2011–2018',kind:'series · 7 seasons',by:'Paige Sullivan',color:'#4a2f6a',link:'https://www.justwatch.com/us/search?q=Once%20Upon%20a%20Time',linkLabel:'Where to watch',
+  blurb:'Fairy-tale characters are trapped in a Maine town called Storybrooke, with no memory of who they are, until a bail bondswoman named Emma Swan arrives and the curse starts to crack. Snow White, Rumpelstiltskin, and the Evil Queen as neighbors with secrets.'},
+ {id:'unabomber',cat:'watch',title:'Manhunt: Unabomber',author:'Andrew Sodroski',year:'2017',kind:'miniseries · 8 episodes',by:'Owen Fletcher',color:'#2f3a3a',link:'https://www.justwatch.com/us/search?q=Manhunt%20Unabomber',linkLabel:'Where to watch',
+  blurb:'How a young FBI profiler used the Unabomber’s own prose to catch him, inventing forensic linguistics along the way. Sam Worthington as the agent, Paul Bettany as a chillingly reasonable Ted Kaczynski, and a long cabin-in-the-woods episode that is the series’ centerpiece.'},
+ {id:'eden',cat:'watch',title:'East of Eden',author:'Zoe Kazan',year:'2026',kind:'limited series · 7 episodes',by:'Sonia Park',color:'#5a4a2a',link:'https://www.justwatch.com/us/search?q=East%20of%20Eden',linkLabel:'Where to watch',
+  blurb:'Steinbeck’s Salinas Valley epic retold from the point of view of its monster, Cathy Ames, played by Florence Pugh. Written by Zoe Kazan, whose grandfather directed the 1955 James Dean film, and new on Netflix this October, where it went straight to number one.'},
+ {id:'felicity',cat:'watch',title:'Felicity',author:'J.J. Abrams & Matt Reeves',year:'1998–2002',kind:'series · 4 seasons',by:'Bree Callahan',color:'#6a3a4a',link:'https://www.justwatch.com/us/search?q=Felicity',linkLabel:'Where to watch',
+  blurb:'A valedictorian follows a boy she barely knows to college in New York and spends four years figuring out who she is instead. Keri Russell’s breakout, with a soft late-nineties palette that feels like a cardigan, and the most argued-about haircut in television history.'},
+ {id:'widowsbay',cat:'watch',title:"Widow's Bay",author:'Katie Dippold',year:'2026',kind:'series · Apple TV',by:'Nora Alvarez',color:'#1a2f4a',link:'https://www.justwatch.com/us/search?q=Widow%27s%20Bay',linkLabel:'Where to watch',
+  blurb:'Matthew Rhys is the hapless mayor of a cursed New England island, trying to lure tourists while the locals insist the old horrors are real. They are. Horror-comedy from a Parks and Recreation writer and director Hiro Murai; the first season drew a 98% from critics and a second is on the way.'},
+ {id:'post',cat:'watch',title:'The Post',author:'Steven Spielberg',year:'2017',kind:'film',by:'Owen Fletcher',color:'#3a3a3a',link:'https://www.justwatch.com/us/search?q=The%20Post%202017',linkLabel:'Where to watch',
+  blurb:'Meryl Streep and Tom Hanks as the publisher and editor of The Washington Post deciding whether to print the Pentagon Papers and risk the paper itself. A newsroom thriller about courage that looks like a committee meeting until it suddenly isn’t.'},
+ {id:'diplomat',cat:'watch',title:'The Diplomat',author:'Debora Cahn',year:'2023–',kind:'series · 4 seasons',by:'Marcus Cole',color:'#1f3a5a',link:'https://www.justwatch.com/us/search?q=The%20Diplomat',linkLabel:'Where to watch',
+  blurb:'Keri Russell is the reluctant U.S. ambassador to the United Kingdom, managing a geopolitical crisis and a marriage to a brilliant, unreliable fellow diplomat. From a West Wing writer, with Allison Janney and Bradley Whitford now aboard. Season four arrived October 15.'},
+ {id:'halloweentown',cat:'watch',title:'Halloweentown',author:'Duwayne Dunham',year:'1998',kind:'film · Disney Channel',by:'Elena Vance',color:'#c0562f',link:'https://www.justwatch.com/us/search?q=Halloweentown',linkLabel:'Where to watch',
+  blurb:'On her thirteenth birthday a girl learns she comes from a line of witches and follows her grandmother, Debbie Reynolds, to a town where it is always Halloween. A Disney Channel original that became a generation’s annual October tradition. Marnie forever.'},
+ {id:'gardenwall',cat:'watch',title:'Over the Garden Wall',author:'Patrick McHale',year:'2014',kind:'miniseries · 10 episodes',by:'Dana Ruiz',color:'#2f4a2a',link:'https://www.justwatch.com/us/search?q=Over%20the%20Garden%20Wall',linkLabel:'Where to watch',
+  blurb:'Two half-brothers are lost in a strange autumn forest called the Unknown, where talking animals, a bluebird, and something called the Beast wait among the pumpkins. Ten short episodes, an Emmy, and the most beautiful two hours of fall ever animated.'},
+ {id:'gein',cat:'watch',title:'Monster: The Ed Gein Story',author:'Ryan Murphy & Ian Brennan',year:'2025',kind:'series · Netflix',by:'Evan Mercer',color:'#2a2a2a',link:'https://www.justwatch.com/us/search?q=Monster%20The%20Ed%20Gein%20Story',linkLabel:'Where to watch',
+  blurb:'The third season of the Monster anthology takes on the Wisconsin farmer whose crimes inspired Psycho, The Texas Chain Saw Massacre, and The Silence of the Lambs. Charlie Hunnam plays Gein. Unsettling by design and not for the faint of heart.'},
+ {id:'tedlasso',cat:'watch',title:'Ted Lasso',author:'Jason Sudeikis & Bill Lawrence',year:'2020–',kind:'series · 4 seasons',by:'Maya Patel',color:'#1f6a4a',link:'https://www.justwatch.com/us/search?q=Ted%20Lasso',linkLabel:'Where to watch',
+  blurb:'An American football coach is hired to run an English soccer club by an owner who wants him to fail, and wins everyone over with relentless decency. The fourth season, with Ted coaching a women’s side, finished its run this October.'},
+ {id:'petal-audio',cat:'listen',title:'The Fifth Petal',author:'Brunonia Barry',year:'2017',kind:'audiobook',isbn:'9781101905609',by:'Rowan Bell',color:'#6a3d6e',link:'https://www.audible.com/search?keywords=The%20Fifth%20Petal%20Brunonia%20Barry',linkLabel:'Find the audiobook',
+  blurb:'The Salem mystery that also sits on the bookshelf, read aloud: a teenager’s Halloween death reopens a 25-year-old triple murder tied to the descendants of the accused witches of 1692. Rowan and Tessa both picked it, in different formats. A good one for a long drive in the dark with the heater on.'},
+ {id:'re',cat:'play',title:'Resident Evil',author:'Capcom',year:'1996–',kind:'survival horror series',by:'Caleb Foster',color:'#4a1f1f',link:'https://www.residentevil.com/',linkLabel:'Official site',
+  blurb:'Thirty years of mansions, zombies, and running out of ammo. The series that invented survival horror is in rare form: the 2019–2023 remakes of the classics are the easiest way in, and this February’s Resident Evil Requiem, the ninth mainline game, returns to Raccoon City with an aging Leon Kennedy and drew the best reviews in years.'},
+ {id:'rampage',cat:'watch',title:'Red Bull Rampage',author:'Red Bull',year:'2001–',kind:'freeride mountain bike event',by:'Trevor Hayes',color:'#8a3a1f',link:'https://www.redbull.com/us-en/events/red-bull-rampage',linkLabel:'Watch the replays',
+  blurb:'Invite-only riders dig their own lines down Utah desert cliffs for a week, then drop in: 70-foot canyon gaps, backflips off sandstone, judged not timed. The 2026 edition, the event’s 25th anniversary, ran October 8–10 back at the original venue; replays are free on Red Bull TV.'},
+ {id:'salem',cat:'go',title:'Visit Salem, Massachusetts',author:'',year:'October',kind:'a trip',by:'Tessa Morales',color:'#3b2a52',link:'https://www.salem.org/',linkLabel:'Plan a visit',
+  blurb:'The Peabody Essex Museum, the harbor, the House of the Seven Gables, the 1692 memorial, and streets full of people in capes all month. One book on this list, The Fifth Petal, is set here, and The Witch is a county or two inland, so read either on the train up.'}];
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const store=k=>{try{return JSON.parse(localStorage.getItem('cabin.'+k))||[]}catch(e){return []}},save=(k,v)=>localStorage.setItem('cabin.'+k,JSON.stringify(v));
+let viewed=new Set(store('viewed'));
+const panel=document.getElementById('panel'),list=document.getElementById('list');
+let openKey=null,curItem=null;
+const cover=it=>it.img?`<img src="${it.img}" alt="" decoding="sync">`:it.isbn?`<img src="https://covers.openlibrary.org/b/isbn/${it.isbn}-L.jpg?default=false" alt="" decoding="sync" onerror="this.remove()">`:'';
+const bannerHTML=it=>`<div class="banner" data-id="${it.id}" tabindex="0" role="button" aria-expanded="false"><div class="thumb" style="background:${it.color}">${cover(it)}<div class="t">${it.title}</div></div>
+ <div class="txt"><b>${it.title}</b><div class="m">${[it.author,it.year,it.kind].filter(Boolean).join(' · ')}</div><div class="r">recommended by ${it.by}</div></div>
+ <span class="seen">✓</span></div>`;
+const detailHTML=it=>`<div class="dwrap"><div class="detail"><div class="inner"><div class="blurb">${it.blurb||'Details coming soon.'}</div>${it.link?`<a href="${it.link}" target="_blank" rel="noopener">${it.linkLabel||'Find this book'} ↗</a>`:''}</div></div></div>`;
+const DISC=[['cat','Woke the cat'],['candle','Blew out a candle'],['lantern','Lit a lantern'],['fireon','Stoked the fire'],['fireoff','Let the fire die'],['rain','Made it rain'],['hour','Turned back the clock'],['mug','Refilled the mug'],['static','Lost the signal'],['record','Heard a record'],['music','Put on some music'],['dark','Lights out']];
+let found=new Set(store('found')),seenCats=new Set(store('cats'));
+const discover=id=>{if(found.has(id))return;found.add(id);toast('✦ Discovery',Object.fromEntries(DISC)[id]);save('found',[...found]);quest();if(openKey==='journal')openJournal()};
+const pct=()=>Math.round(50*viewed.size/ITEMS.length+50*found.size/DISC.length);
+let lastPct=-1;
+const quest=()=>{const p=pct(),all=p>=100,b=document.getElementById('tq');
+ document.getElementById('ringfg').style.strokeDashoffset=88*(1-p/100);
+ document.getElementById('tqp').textContent=all?'you’ve seen it all ✦':`${p}% explored`;
+ if(lastPct>=0&&p!==lastPct){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}lastPct=p;
+ if(all&&!store('done').length){save('done',[1]);setTimeout(()=>{toast('✦ Cabin explored','You’ve seen it all');dispatchEvent(new Event('cabin:complete'))},1200)}};
+function openJournal(){openKey='journal';const p=pct();ptitle.textContent='Cabin Journal';psub.textContent='a record of your visit';
+ const cats=Object.keys(CATS).map(k=>{const its=ITEMS.filter(i=>i.cat===k),v=its.filter(i=>viewed.has(i.id)).length;
+  return seenCats.has(k)
+   ?`<div class="jrow"><span class="n">${CATS[k].title}</span><span style="display:flex;align-items:center"><span class="c">${v} / ${its.length}</span><span class="mini"><i style="width:${100*v/its.length}%"></i></span></span></div>`
+   :`<div class="jrow hidden"><span class="n">${CATS[k].title}</span><span class="c">⌖ undiscovered</span></div>`}).join('');
+ const disc=DISC.map(([id,label])=>found.has(id)?`<div class="jrow found"><span class="n">${label}</span></div>`:`<div class="jrow hidden"><span class="n dots">· · · · · ·</span></div>`).join('');
+ const head=p>=100
+  ?`<div class="plaque"><small>✦ Cabin explored</small><h3>You’ve seen it all</h3><p>Every recommendation read, every secret found. Thanks for spending the season in the cabin: pick something from the list, pour something warm, and tell the person who recommended it what you thought.</p><p class="sig">— the team</p></div>`
+  :`<div class="jhead">${p}%</div><div class="jsub">of the cabin explored</div>`;
+ list.innerHTML=`${head}
+  <div class="jsec"><h4>Recommendations · ${viewed.size} of ${ITEMS.length}</h4>${cats}</div>
+  <div class="jsec"><h4>Discoveries · ${found.size} of ${DISC.length}</h4>${disc}</div>`;
+ panel.classList.add('open');panel.scrollTop=0}
+document.getElementById('tq').onclick=()=>openKey==='journal'?closeCat():openJournal();
+function openCat(k){const c=CATS[k];openKey=k;if(!seenCats.has(k)){seenCats.add(k);save('cats',[...seenCats]);toast('⌖ Discovered',CATS[k].sub)}
+ const items=ITEMS.filter(i=>i.cat===k);ptitle.textContent=c.title;psub.textContent=c.sub+' · '+items.length+(items.length===1?' pick':' picks');
+ list.innerHTML=items.map(i=>`<div class="item${viewed.has(i.id)?' viewed':''}" data-item="${i.id}">${bannerHTML(i)}</div>`).join('');
+ list.querySelectorAll('.banner').forEach(b=>b.onclick=e=>{if(e.target.closest('.detail'))return;selectItem(curItem===b.dataset.id?null:b.dataset.id)});
+ list.querySelectorAll('.banner').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}});
+ curItem=null;panel.classList.add('open');panel.scrollTop=0}
+function selectItem(id){
+ list.querySelectorAll('.item.open').forEach(el=>{el.classList.remove('open');const w=el.querySelector('.dwrap');if(w){w.classList.remove('show');setTimeout(()=>w.remove(),380)}});
+ curItem=id;list.querySelectorAll('.banner').forEach(b=>b.setAttribute('aria-expanded',b.dataset.id===id?'true':'false'));if(!id)return;
+ const it=byId[id],el=list.querySelector(`[data-item="${id}"]`);el.classList.add('open','viewed');el.querySelector('.banner').focus({preventScroll:true});
+ el.querySelector('.txt').insertAdjacentHTML('beforeend',detailHTML(it));const w=el.querySelector('.dwrap');requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('show')));
+ viewed.add(id);save('viewed',[...viewed]);quest();setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),380)}
+const closeCat=()=>{openKey=null;panel.classList.remove('open')};
+document.getElementById('close').onclick=closeCat;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+ if(e.key==='Tab'&&!window._keysShown){window._keysShown=true;toast('Keys','1–5 categories · J journal · M music · F fullscreen · ? help',true)}
+ const k=e.key.toLowerCase(),cats={'1':'watch','2':'listen','3':'read','4':'play','5':'go'};
+ if(cats[k]){openKey===cats[k]?closeCat():(openCat(cats[k]),list.querySelector('.banner')?.focus());return}
+ if(k==='j'){openKey==='journal'?closeCat():openJournal();return}
+ if(k==='m'){document.getElementById('play').click();return}
+ if(k==='?'){toast('Keys','1–5 categories · J journal · M music · F fullscreen · Esc close',true);return}
+ if(e.key==='Escape')closeCat();if(!openKey||openKey==='journal')return;const items=ITEMS.filter(i=>i.cat===openKey),i=items.findIndex(x=>x.id===curItem);
+ if(e.key==='ArrowRight'&&i<items.length-1)selectItem(items[i+1].id);if(e.key==='ArrowLeft'&&i>0)selectItem(items[i-1].id)});
+quest();
+
+(async()=>{
+await PIXI.Assets.init({preferences:{preferWorkers:false}});
+const R=(a,b)=>a+Math.random()*(b-a);
+const app=new PIXI.Application({resizeTo:window,antialias:!MOBILE,resolution:Math.min(devicePixelRatio||1,MOBILE?1.5:2),autoDensity:true,backgroundColor:0x07040a});
+document.getElementById('app').appendChild(app.view);
+
+/* ---- chrome: fullscreen, idle fade, play button, cover preload ---- */
+const fsBtn=document.getElementById('fs'),docEl=document.documentElement;
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const toggleFS=()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(docEl.requestFullscreen||docEl.webkitRequestFullscreen).call(docEl)}};
+if(docEl.requestFullscreen||docEl.webkitRequestFullscreen){fsBtn.onclick=toggleFS;
+ const ICON_IN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+ const ICON_OUT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+ const sync=()=>{fsBtn.innerHTML=fsOn()?ICON_OUT:ICON_IN;fsBtn.setAttribute('aria-label',fsOn()?'Exit full screen':'Full screen')};sync();
+ document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
+ addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')toggleFS()})}
+else fsBtn.style.display='none';
+const ui=document.getElementById('ui');let idleT;
+const wake=()=>{ui.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>ui.classList.add('idle'),MOBILE?4000:2000)};
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);addEventListener('keydown',wake);wake();
+const ICON_PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const ICON_PAUSE='<svg class="pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const ICON_EQ='<span class="eq"><i></i><i></i><i></i><i></i></span>'+ICON_PAUSE;
+const playBtn=document.getElementById('play');playBtn.innerHTML=ICON_PLAY;
+const preloadCovers=()=>{ITEMS.forEach(it=>{const u=it.img||(it.isbn?`https://covers.openlibrary.org/b/isbn/${it.isbn}-L.jpg?default=false`:null);if(!u)return;const im=new Image();im.fetchPriority='low';im.decoding='async';im.src=u})};
+addEventListener('load',()=>setTimeout(preloadCovers,2500));
+
+/* ================= ASSETS ================= */
+const TOTAL=13;let doneN=0;const lfill=document.getElementById('lfill'),lhint=document.getElementById('lhint');
+const tick=u=>{doneN++;lfill.style.width=Math.min(100,100*doneN/TOTAL)+'%';lhint.textContent=u.replace(/\.(jpg|png|mp3)$/,'').replace(/-m$/,'').replace(/[-_]/g,' ')};
+const load=u=>PIXI.Assets.load(u).then(t=>{tick(u);return t}).catch(()=>{tick(u);console.warn('Missing or unreadable: '+u);return null});
+// phones get half-size paintings (room-*-m.jpg) when present, falling back to the full ones
+const loadRoom=async n=>MOBILE?((await load(n+'-m.jpg'))||await load(n+'.jpg')):load(n+'.jpg');
+const [litN,unlitN,litD,unlitD,depthTex,matteTex,idTex,fxTex,catUN,catMaskTex]=await Promise.all([
+ loadRoom('room-night-lit'),loadRoom('room-night-unlit'),loadRoom('room-day-lit'),loadRoom('room-day-unlit'),
+ load('cabin-depth.jpg'),load('cabin-matte.jpg'),load('cabin-ids.jpg'),load('cabin-fx-ids.jpg'),load('cat-awake-night-unlit.jpg'),load('cat-awake-mask.jpg')]);
+if(!litN||!unlitN||!depthTex)throw new Error('room-night-lit.jpg, room-night-unlit.jpg and cabin-depth.jpg are required');
+const W=litN.width,H=litN.height,k=W/2560,src=t=>t.baseTexture.resource.source;
+const AC=new (window.AudioContext||window.webkitAudioContext)();
+const loopSnd=async(u,vol)=>{const o={baseVol:vol,gain:AC.createGain(),buf:null,node:null};o.gain.gain.value=0;o.gain.connect(AC.destination);
+ try{o.buf=await AC.decodeAudioData(await (await fetch(u)).arrayBuffer())}catch(e){console.warn('Missing audio: '+u)}tick(u);return o};
+const oneShot=(u,vol)=>{const a=new Audio(u);a.baseVol=vol;a.preload='auto';a.onerror=()=>console.warn('Missing audio: '+u);return a};
+const [fireS,lofiS,rainS]=await Promise.all([loopSnd('fire.mp3',.6),loopSnd('lofi.mp3',.45),loopSnd('rain.mp3',.5)]);
+const SFX={fire:fireS,lofi:lofiS,rain:rainS,meow:oneShot('meow.mp3',.7),puff:oneShot('puff.mp3',.6)};
+const play1=a=>{try{a.currentTime=0;a.volume=a.baseVol;a.play().catch(()=>{})}catch(e){}};
+const fadeTo=(o,v,s)=>{if(!o.buf)return;if(AC.state==='suspended')AC.resume();
+ if(v>0&&!o.node){const n=AC.createBufferSource();n.buffer=o.buf;n.loop=true;n.connect(o.gain);n.start();o.node=n}
+ const g=o.gain.gain,now=AC.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(v,now+s);
+ if(v===0&&o.node){const n=o.node;o.node=null;setTimeout(()=>{try{n.stop()}catch(e){}},s*1000+60)}};
+const scene=new PIXI.Container();app.stage.addChild(scene);
+function fit(){const s=Math.max(innerWidth/W,innerHeight/H)*1.1;scene.scale.set(s);scene.position.set((innerWidth-W*s)/2,(innerHeight-H*s)/2)}
+fit();addEventListener('resize',fit);
+
+/* ================= MATTES → MASKS ================= */
+const pixels=tex=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src(tex),0,0,W,H);return x.getImageData(0,0,W,H).data};
+const canvasMask=draw=>{const c=document.createElement('canvas');c.width=W;c.height=H;const b=draw(c.getContext('2d'));const s=new PIXI.Sprite(PIXI.Texture.from(c));s.renderable=false;return {sprite:s,bbox:b,canvas:c}};
+const maskFrom=(data,test)=>canvasMask(x=>{const img=x.createImageData(W,H),d=img.data;let x0=W,y0=H,x1=0,y1=0;
+ for(let i=0,p=0;i<data.length;i+=4,p++)if(test(data[i],data[i+1],data[i+2])){d[i]=d[i+1]=d[i+2]=d[i+3]=255;const px=p%W,py=(p-px)/W;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+ x.putImageData(img,0,0);return {x0,y0,x1,y1}});
+const rectMask=([fx,fy,fw,fh])=>canvasMask(x=>{const r=[fx*W,fy*H,fw*W,fh*H];x.fillStyle='#fff';x.beginPath();x.roundRect(...r,28*k);x.fill();return {x0:r[0],y0:r[1],x1:r[0]+r[2],y1:r[1]+r[3]}});
+const M=matteTex?pixels(matteTex):(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(.36*W,.02*H,.30*W,.70*H);x.fillStyle='#fff';x.fillRect(.38*W,.02*H,.28*W,.40*H);return x.getImageData(0,0,W,H).data})();
+const skyMask=maskFrom(M,(r,g,b)=>r+g+b>600),outMask=maskFrom(M,(r,g,b)=>r+g+b>180);
+const near=(r,g,b,[R_,G,B])=>Math.abs(r-R_)+Math.abs(g-G)+Math.abs(b-B)<170;
+const idMap=new Uint8Array(W*H);
+if(idTex){const ID=pixels(idTex);OBJ.forEach(o=>o.mask=maskFrom(ID,(r,g,b)=>near(r,g,b,o.rgb)));
+ for(let i=0,p=0;i<ID.length;i+=4,p++){const j=OBJ.findIndex(o=>near(ID[i],ID[i+1],ID[i+2],o.rgb));if(j>=0)idMap[p]=j+1}}
+else OBJ.forEach((o,j)=>{o.mask=rectMask(o.rect);const b=o.mask.bbox;for(let y=b.y0|0;y<b.y1;y++)for(let x=b.x0|0;x<b.x1;x++)idMap[y*W+x]=j+1});
+const FXC={lamp:[255,0,0],candle:[0,255,0],cat:[0,0,255],mug:[255,255,0],glass:[0,255,255]},FXKEYS=Object.keys(FXC);
+const FX={comp:new Int32Array(W*H),comps:[],byId:{}};
+if(fxTex){const F=pixels(fxTex),typ=new Uint8Array(W*H),stack=new Int32Array(W*H);
+ const fxClass=(r,g,b)=>{const mx=Math.max(r,g,b);if(mx<100)return 0;const th=mx*.6,bits=(r>th?4:0)|(g>th?2:0)|(b>th?1:0);return bits===4?1:bits===2?2:bits===1?3:bits===6?4:bits===3?5:0};
+ for(let i=0,p=0;i<F.length;i+=4,p++)typ[p]=fxClass(F[i],F[i+1],F[i+2]);
+ for(let p=0;p<W*H;p++){if(!typ[p]||FX.comp[p])continue;const tp=typ[p],id=FX.comps.length+1;let sp=0;stack[sp++]=p;FX.comp[p]=id;
+  const c={id,type:FXKEYS[tp-1],x0:W,y0:H,x1:0,y1:0,n:0,sx:0,sy:0};
+  while(sp){const q=stack[--sp],qx=q%W,qy=(q-qx)/W;c.n++;c.sx+=qx;c.sy+=qy;if(qx<c.x0)c.x0=qx;if(qx>c.x1)c.x1=qx;if(qy<c.y0)c.y0=qy;if(qy>c.y1)c.y1=qy;
+   if(qx>0&&typ[q-1]===tp&&!FX.comp[q-1]){FX.comp[q-1]=id;stack[sp++]=q-1}
+   if(qx<W-1&&typ[q+1]===tp&&!FX.comp[q+1]){FX.comp[q+1]=id;stack[sp++]=q+1}
+   if(qy>0&&typ[q-W]===tp&&!FX.comp[q-W]){FX.comp[q-W]=id;stack[sp++]=q-W}
+   if(qy<H-1&&typ[q+W]===tp&&!FX.comp[q+W]){FX.comp[q+W]=id;stack[sp++]=q+W}}
+  c.cx=c.sx/c.n;c.cy=c.sy/c.n;FX.comps.push(c)}
+ FX.comps=FX.comps.filter(c=>c.n>(c.type==='glass'?2000:c.type==='candle'?60:250)*k*k&&(c.type!=='candle'||(c.cx>.62*W&&c.cy<.46*H))&&(c.type!=='lamp'||c.cy<.5*H));FX.comps.forEach(c=>FX.byId[c.id]=c);}
+const HIT=Math.round((MOBILE?34:22)*k);
+const fxAt=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return null;const d=FX.byId[FX.comp[y*W+x]];if(d)return d;let best=null,bd=1e9;
+ for(const c of FX.comps){if(c.type==='glass')continue;if(x<c.x0-HIT||x>c.x1+HIT||y<c.y0-HIT||y>c.y1+HIT)continue;const dist=Math.hypot(x-c.cx,y-c.cy);if(dist<bd){bd=dist;best=c}}return best};
+
+/* ================= TEXTURES ================= */
+const radial=(hex,inv)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);
+ if(inv){g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,hex)}else{g.addColorStop(0,hex);g.addColorStop(.3,hex.replace('rgb','rgba').replace(')',',.45)'));g.addColorStop(1,'rgba(0,0,0,0)')}
+ x.fillStyle=g;x.fillRect(0,0,256,256);return PIXI.Texture.from(c)};
+const soft=radial('rgb(255,255,255)'),vigTex=radial('rgb(8,3,2)',true);
+const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.moveTo(16,2);x.quadraticCurveTo(31,9,16,30);x.quadraticCurveTo(1,9,16,2);x.fill();return PIXI.Texture.from(c)})();
+
+/* ================= RELIGHT ROOM ================= */
+const MAXL=24,LP=new Float32Array(MAXL*2),LR=new Float32Array(MAXL),LO=new Float32Array(MAXL),lights=[];
+const addLight=(x,y,r)=>{const L={x,y,r,on:1,v:1,ph:R(0,6)};lights.push(L);return L};
+const RL_VERT=`precision mediump float;attribute vec2 aPos;attribute vec2 aUv;uniform mat3 translationMatrix,projectionMatrix;uniform vec2 uSize;varying vec2 vUv;varying vec2 vRoom;
+void main(){vUv=aUv;vRoom=aPos/uSize;gl_Position=vec4((projectionMatrix*translationMatrix*vec3(aPos,1.)).xy,0.,1.);}`;
+const RL_FRAG=`precision highp float;
+#define N ${MAXL}
+varying vec2 vUv;varying vec2 vRoom;
+uniform sampler2D uLitN,uUnlitN,uLitD,uUnlitD,uMask;uniform float uUseMask;
+uniform float uDay,uAlpha,uFeather,uAspect,uAvgOn;uniform int uCount;
+uniform vec2 uPos[N];uniform float uRad[N];uniform float uOn[N];
+void main(){float num=0.,den=0.;
+ for(int i=0;i<N;i++){if(i>=uCount)break;vec2 dv=(vRoom-uPos[i])*vec2(uAspect,1.);float dist=length(dv);float f=max(0.,1.-dist/uRad[i]);f*=f;float q=max(0.,1.-dist/(uRad[i]*.18));f*=1.+8.*q*q;num+=uOn[i]*f;den+=f;}
+ float amb=.08;float w=(num+amb*uAvgOn)/(den+amb);
+ vec4 n=mix(texture2D(uUnlitN,vUv),texture2D(uLitN,vUv),w);
+ vec4 d=mix(texture2D(uUnlitD,vUv),texture2D(uLitD,vUv),w);
+ vec4 c=mix(n,d,uDay);float fe=1.;
+ if(uFeather>0.){vec2 e=smoothstep(vec2(0.),vec2(uFeather),vUv)*smoothstep(vec2(0.),vec2(uFeather),1.-vUv);fe=e.x*e.y;}
+ float a=uAlpha*fe;if(uUseMask>.5)a*=smoothstep(.2,.6,texture2D(uMask,vUv).r);gl_FragColor=vec4(c.rgb*a,a);}`;
+const quad=(x,y,w,h)=>new PIXI.Geometry().addAttribute('aPos',[x,y,x+w,y,x+w,y+h,x,y+h],2).addAttribute('aUv',[0,0,1,0,1,1,0,1],2).addIndex([0,1,2,0,2,3]);
+const relightUniforms=(ln,un,ld,ud,alpha,feather)=>({uLitN:ln,uUnlitN:un,uLitD:ld||ln,uUnlitD:ud||un,uDay:0,uAlpha:alpha,uFeather:feather,uAspect:W/H,uAvgOn:1,uCount:0,uMask:PIXI.Texture.WHITE,uUseMask:0,uPos:LP,uRad:LR,uOn:LO,uSize:new Float32Array([W,H])});
+const room=new PIXI.Container();scene.addChild(room);
+const roomShader=PIXI.Shader.from(RL_VERT,RL_FRAG,relightUniforms(litN,unlitN,litD,unlitD,1,0));
+room.addChild(new PIXI.Mesh(quad(0,0,W,H),roomShader));
+const DS=4,dw=Math.ceil(W/DS),dh=Math.ceil(H/DS);
+const dc=document.createElement('canvas');dc.width=dw;dc.height=dh;const dg=dc.getContext('2d',{willReadFrequently:true});
+dg.filter=`blur(${10*k}px)`;dg.drawImage(src(depthTex),0,0,dw,dh);dg.filter='none';
+const dId=dg.getImageData(0,0,dw,dh),Dsm=dId.data;let lo=255,hi=0;for(let i=0;i<Dsm.length;i+=4){const v=Dsm[i];if(v<lo)lo=v;if(v>hi)hi=v}
+for(let i=0;i<Dsm.length;i+=4){let v=(Dsm[i]-lo)/Math.max(1,hi-lo);v=v*v*(3-2*v);Dsm[i]=Dsm[i+1]=Dsm[i+2]=Math.round(v*127);Dsm[i+3]=255}dg.putImageData(dId,0,0);
+const dMap=new PIXI.Sprite(PIXI.Texture.from(dc));dMap.width=W;dMap.height=H;dMap.renderable=false;scene.addChild(dMap);
+const parallax=new PIXI.DisplacementFilter(dMap);parallax.autoFit=false;parallax.padding=160;scene.filters=[parallax];
+
+/* ================= OBJECT HIGHLIGHTS ================= */
+OBJ.forEach((o,i)=>{const b=o.mask.bbox,pad=Math.ceil(40*k);const x=Math.max(0,b.x0-pad),y=Math.max(0,b.y0-pad),w=Math.min(W,b.x1+pad)-x,h=Math.min(H,b.y1+pad)-y;
+ const glowCanvas=(blur,passes)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.shadowColor='#ffc04a';g.shadowBlur=blur;for(let n=0;n<passes;n++)g.drawImage(o.mask.canvas,x,y,w,h,0,0,w,h);
+  g.shadowBlur=0;g.globalCompositeOperation='destination-out';g.drawImage(o.mask.canvas,x,y,w,h,0,0,w,h);return c};
+ const mk=c=>{const s=new PIXI.Sprite(PIXI.Texture.from(c));s.position.set(x,y);s.alpha=0;s.blendMode=PIXI.BLEND_MODES.ADD;room.addChild(s);return s};
+ o.rim=mk(glowCanvas(10*k,3));o.halo=mk(glowCanvas(32*k,4));o.hov=0;o.ph=i*1.05});
+
+/* ================= OUTDOORS ================= */
+const skyFX=new PIXI.Container();skyFX.mask=skyMask.sprite;scene.addChild(skyMask.sprite,skyFX);
+const MOON={x:.603*W,y:.302*H,r:.028*W};
+const moon=new PIXI.Sprite(soft);moon.anchor.set(.5);moon.position.set(MOON.x,MOON.y);moon.tint=0xbfd8ff;moon.scale.set(1.8*k);moon.blendMode=PIXI.BLEND_MODES.ADD;skyFX.addChild(moon);
+const moonCue=new PIXI.Sprite(soft);moonCue.anchor.set(.5);moonCue.position.set(MOON.x,MOON.y);moonCue.scale.set(.55*k);moonCue.tint=0xdcecff;moonCue.blendMode=PIXI.BLEND_MODES.ADD;moonCue.alpha=0;scene.addChild(moonCue);
+const stars=[];for(let n=0;n<400&&stars.length<(MOBILE?35:55);n++){const x=Math.floor(R(.36,.68)*W),y=Math.floor(R(0,.5)*H),i=(y*W+x)*4;if(M[i]+M[i+1]+M[i+2]<600)continue;
+ const s=new PIXI.Sprite(soft);s.anchor.set(.5);s.position.set(x,y);s.scale.set(R(.03,.07)*k);s.tint=0xeaf2ff;s.blendMode=PIXI.BLEND_MODES.ADD;s.ph=R(0,6);skyFX.addChild(s);stars.push(s)}
+const leafFX=new PIXI.Container();leafFX.mask=outMask.sprite;scene.addChild(outMask.sprite,leafFX);
+const leaves=[];for(let i=0;i<(MOBILE?14:22);i++){const l=new PIXI.Sprite(leafTex);l.anchor.set(.5);l.tint=[0xe8a832,0xd9742a,0xc4452a,0xf3b24a][i%4];l.scale.set(R(.5,1.1)*k);
+ l.position.set(R(.36,.68)*W,R(0,.72)*H);l.v=R(.5,1.2)*k;l.ph=R(0,6);l.alpha=.9;leafFX.addChild(l);leaves.push(l)}
+
+/* ================= LANTERNS & CANDLES ================= */
+const litImg=src(litN),unlitImgN=src(unlitN),unlitImgD=unlitD?src(unlitD):null;
+const compMask=(c,pad)=>{const x=Math.max(0,c.x0-pad),y=Math.max(0,c.y0-pad),w=Math.min(W,c.x1+pad)-x,h=Math.min(H,c.y1+pad)-y;
+ const m=document.createElement('canvas');m.width=w;m.height=h;const g=m.getContext('2d'),img=g.createImageData(w,h),d=img.data;
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(FX.comp[(y+yy)*W+x+xx]===c.id){const i=(yy*w+xx)*4;d[i]=d[i+1]=d[i+2]=d[i+3]=255}
+ g.putImageData(img,0,0);const sm=document.createElement('canvas');sm.width=w;sm.height=h;const sg=sm.getContext('2d');sg.filter=`blur(${2*k}px)`;sg.drawImage(m,0,0);return {m:sm,x,y,w,h}};
+const flameTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');
+ const blob=(cx,cy,r,stops)=>{const gr=g.createRadialGradient(cx,cy,0,cx,cy,r);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,64,128)};
+ blob(32,92,30,[[0,'rgba(255,170,60,.9)'],[.6,'rgba(255,90,20,.45)'],[1,'rgba(255,60,0,0)']]);
+ blob(32,74,20,[[0,'rgba(255,235,150,1)'],[.5,'rgba(255,180,60,.8)'],[1,'rgba(255,120,20,0)']]);
+ blob(32,50,12,[[0,'rgba(255,200,80,.9)'],[1,'rgba(255,140,30,0)']]);blob(32,30,6,[[0,'rgba(255,170,60,.7)'],[1,'rgba(255,120,30,0)']]);
+ blob(32,96,9,[[0,'rgba(255,255,240,1)'],[1,'rgba(255,240,180,0)']]);return PIXI.Texture.from(c)})();
+const glowSprite=(x,y,sc,tint)=>{const g=new PIXI.Sprite(soft);g.anchor.set(.5);g.position.set(x,y);g.scale.set(sc*k);g.tint=tint;g.blendMode=PIXI.BLEND_MODES.ADD;g.alpha=0;scene.addChild(g);return g};
+const gustInit=(L,lo,hi)=>{L.gt=R(lo,hi);L.ga=0;L.glo=lo;L.ghi=hi;L.f=1};
+const gust=(L,ds,t)=>{L.gt-=ds;if(L.gt<=0){L.ga=1;L.gt=R(L.glo,L.ghi)}L.ga=Math.max(0,L.ga-ds*2.2);
+ const target=1+L.ga*.35*Math.sin(t*41+L.ph)*Math.sin(t*23.7+L.ph*2)+.012*Math.sin(t*9+L.ph);L.f+=(target-L.f)*.5;return L.f};
+const lampGroups=[];FX.comps.filter(c=>c.type==='lamp').forEach(c=>{let g=lampGroups.find(gr=>Math.hypot(gr.cx-c.cx,gr.cy-c.cy)<70*k);
+ if(!g){g={comps:[],n:0,x0:W,y0:H,x1:0,y1:0};lampGroups.push(g)}g.comps.push(c);g.n+=c.n;
+ g.cx=g.comps.reduce((s,q)=>s+q.cx*q.n,0)/g.n;g.cy=g.comps.reduce((s,q)=>s+q.cy*q.n,0)/g.n;g.x0=Math.min(g.x0,c.x0);g.y0=Math.min(g.y0,c.y0);g.x1=Math.max(g.x1,c.x1);g.y1=Math.max(g.y1,c.y1)});
+const discCrop=(cx,cy,r,img,boost)=>{const x=Math.max(0,Math.round(cx-r)),y=Math.max(0,Math.round(cy-r)),w=Math.min(W,Math.round(cx+r))-x,h=Math.min(H,Math.round(cy+r))-y;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(img,x,y,w,h,0,0,w,h);
+ g.globalCompositeOperation='lighter';g.globalAlpha=boost;g.drawImage(img,x,y,w,h,0,0,w,h);g.globalAlpha=1;
+ const gr=g.createRadialGradient(cx-x,cy-y,0,cx-x,cy-y,r);gr.addColorStop(.5,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,w,h);const s=new PIXI.Sprite(PIXI.Texture.from(cv));s.position.set(x,y);s.alpha=0;s.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(s);return s};
+const lamps=lampGroups.map(g=>{const L=addLight(g.cx,g.cy,.34);L.on=0;L.v=0;gustInit(L,5,14);const r=Math.max(38*k,.65*Math.hypot(g.x1-g.x0,g.y1-g.y0));
+ return {comps:g.comps,cx:g.cx,cy:g.cy,L,glass:discCrop(g.cx,g.cy,r,litImg,.7),g:glowSprite(g.cx,g.cy,1.6,0xffa94a),base:.22}});
+const candles=FX.comps.filter(c=>c.type==='candle').map(c=>{const L=addLight(c.cx,c.cy,.13);gustInit(L,2,6);const ch=c.y1-c.y0;
+ const fl=new PIXI.Sprite(flameTex);fl.anchor.set(.5,1);fl.position.set(c.cx,c.y0+ch*.8);fl.width=ch*.6;fl.height=ch*1.05;fl.bsx=fl.scale.x;fl.bsy=fl.scale.y;fl.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(fl);
+ return {c,L,fl,g:glowSprite(c.cx,c.cy,.45,0xffcf7a),base:.2,smoke:0}});
+
+/* ================= FIRE ================= */
+const FB={x0:.754*W,x1:.863*W,top:.515*H,base:.705*H};FB.cx=(FB.x0+FB.x1)/2;FB.w=FB.x1-FB.x0;
+const FIRE={a:0};let fireOn=false;const fireLight=addLight(FB.cx,FB.base-.08*H,.42);
+const fireAt=(x,y)=>{const ay=FB.top+.085*H;if(x<FB.x0||x>FB.x1||y>FB.base+.02*H||y<FB.top)return false;if(y>=ay)return true;const dx=(x-FB.cx)/(FB.w/2),dy=(y-ay)/(.085*H);return dx*dx+dy*dy<=1};
+const fireLayer=new PIXI.Container();scene.addChild(fireLayer);
+const arch=new PIXI.Graphics().beginFill(0xffffff).drawRect(FB.x0,FB.top+.085*H,FB.w,FB.base-FB.top-.085*H).drawEllipse(FB.cx,FB.top+.085*H,FB.w/2,.085*H).endFill();fireLayer.mask=arch;scene.addChild(arch);
+const F_VERT=`precision mediump float;attribute vec2 aPos;attribute vec2 aUv;uniform mat3 translationMatrix,projectionMatrix;varying vec2 vUv;void main(){vUv=aUv;gl_Position=vec4((projectionMatrix*translationMatrix*vec3(aPos,1.)).xy,0.,1.);}`;
+const F_FRAG=`precision highp float;varying vec2 vUv;uniform float uTime,uIntensity;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
+void main(){vec2 uv=vUv;float t=uTime;float xm=1.-pow(abs(uv.x*2.-1.),1.8);
+ vec2 p=vec2(uv.x*3.2,uv.y*4.5-t*2.6);float n=fbm(p+vec2(fbm(p*.7+t*.4)*.8,0.));
+ float v=n*1.5+xm*1.1-uv.y*2.4+.15;float a=smoothstep(0.,.55,v)*xm*uIntensity*smoothstep(0.,.25,uv.y);
+ vec3 col=mix(vec3(.75,.08,0.),vec3(1.,.42,.04),smoothstep(0.,.5,v));col=mix(col,vec3(1.,.85,.45),smoothstep(.55,1.1,v));col=mix(col,vec3(1.,.98,.85),smoothstep(1.,1.5,v)*(1.-uv.y));
+ gl_FragColor=vec4(col*a,a);}`;
+const fx0=FB.cx-FB.w*.34,fx1=FB.cx+FB.w*.34,fy1=FB.base-.028*H,fy0=fy1-.115*H;
+const fireGeom=new PIXI.Geometry().addAttribute('aPos',[fx0,fy0,fx1,fy0,fx1,fy1,fx0,fy1],2).addAttribute('aUv',[0,1,1,1,1,0,0,0],2).addIndex([0,1,2,0,2,3]);
+const fireShader=PIXI.Shader.from(F_VERT,F_FRAG,{uTime:0,uIntensity:1});
+const flames=new PIXI.Mesh(fireGeom,fireShader);flames.blendMode=PIXI.BLEND_MODES.ADD;flames.alpha=.72;fireLayer.addChild(flames);
+const embers=new PIXI.ParticleContainer(300,{scale:true,position:true,alpha:true,tint:true});embers.blendMode=PIXI.BLEND_MODES.ADD;fireLayer.addChild(embers);
+fireLayer.filters=MOBILE?[]:[new PIXI.filters.AdvancedBloomFilter({threshold:.35,bloomScale:1.1,brightness:1,blur:6*k,quality:5})];
+const parts=[];const spark=()=>{const p=new PIXI.Sprite(soft);p.anchor.set(.5);p.position.set(FB.cx+R(-FB.w*.35,FB.w*.35),FB.base-R(0,.06*H));p.vx=R(-.6,.6)*k;p.vy=-R(1,2.4)*k;p.life=1;p.decay=R(.005,.012);p.ph=R(0,6);p.scale.set(R(.03,.07)*k);p.tint=0xffd37a;embers.addChild(p);parts.push(p)};
+const cast=(x,y,sx,sy,a)=>{const g=new PIXI.Sprite(soft);g.anchor.set(.5);g.position.set(x*W,y*H);g.scale.set(sx*k,sy*k);g.tint=0xff8a3c;g.base=a;g.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(g);return g};
+const hearth=cast(.808,.66,7,5,.28),floorGlow=cast(.80,.82,7,2.6,.16),stoneGlow=cast(.808,.52,5,3.5,.12);
+const roomTint=new PIXI.Graphics().beginFill(0xff9a4a).drawRect(0,0,W,H).endFill();roomTint.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(roomTint);
+
+/* ================= EASTER EGGS ================= */
+const fxParts=new PIXI.ParticleContainer(400,{scale:true,position:true,alpha:true,tint:true});fxParts.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(fxParts);const fxP=[];
+const burst=(x,y,n,tint,spd)=>{for(let i=0;i<n;i++){const p=new PIXI.Sprite(soft);p.anchor.set(.5);p.position.set(x,y);const a=R(0,6.28),v=R(.3,1)*spd*k;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v-1.2*k;p.life=1;p.decay=R(.02,.045);p.scale.set(R(.03,.08)*k);p.tint=tint;fxParts.addChild(p);fxP.push(p)}};
+const smokeC=new PIXI.Container();scene.addChild(smokeC);const smoke=[];
+const puffSmoke=(x,y)=>{const p=new PIXI.Sprite(soft);p.anchor.set(.5);p.position.set(x,y);p.tint=0xdcdcdc;p.vx=R(-.12,.12)*k;p.vy=-R(.5,.8)*k;p.life=1;p.decay=R(.014,.022);p.scale.set(R(.04,.07)*k);p.ph=R(0,6);smokeC.addChild(p);smoke.push(p)};
+// toggles (fire and rain audio follow their state; browsers need one interaction first)
+let armed=false,playing=false,autoLitDone=false;
+const arm=()=>{if(armed)return;armed=true;if(fireOn)fadeTo(SFX.fire,SFX.fire.baseVol,2);if(rainOn)fadeTo(SFX.rain,SFX.rain.baseVol,2)};
+const toggleLamp=l=>{const on=l.L.on<.5;gsap.to(l.L,{on:on?1:0,duration:.6,overwrite:true});if(on){burst(l.cx,l.cy,10,0xffd37a,2);discover('lantern')}};
+const toggleCandle=c=>{const on=c.L.on<.5;gsap.to(c.L,{on:on?1:0,duration:.4,overwrite:true});if(on)burst(c.c.cx,c.c.y0,6,0xffe08a,1.4);else{discover('candle');c.smoke=1.3;play1(SFX.puff)}};
+const toggleFire=()=>{fireOn=!fireOn;gsap.to(FIRE,{a:fireOn?1:0,duration:1.6,ease:'sine.inOut',overwrite:true});if(fireOn)burst(FB.cx,FB.base-.05*H,14,0xffd37a,2.5);if(armed)fadeTo(SFX.fire,fireOn?SFX.fire.baseVol:0,1.6);discover(fireOn?'fireon':'fireoff')};
+// cat: one awake pose (night-unlit), masked to its silhouette and relit by how the hearth patch changes between the four room paintings
+const catC=FX.comps.filter(c=>c.type==='cat').sort((a,b)=>b.n-a.n)[0];let catShader=null,catTimer=0;const CAT={a:0};let catAvg=null,padAvg=null;
+if(catC&&catUN){const cw=catC.x1-catC.x0,ch=catC.y1-catC.y0,x=Math.max(0,Math.round(catC.x0-cw*.45)),y=Math.max(0,Math.round(catC.y0-ch*1.9)),w=Math.min(W,Math.round(catC.x1+cw*.45))-x,h=Math.min(H,Math.round(catC.y1+ch*.35))-y;
+ const cropC=im=>{const sx=im.width/W,sy=im.height/H,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d',{willReadFrequently:true}).drawImage(im,x*sx,y*sy,w*sx,h*sy,0,0,w,h);return c};
+ const avgOver=im=>{const d=cropC(im).getContext('2d').getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(FX.comp[(y+yy)*W+x+xx]===catC.id){const i=(yy*w+xx)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return [r/n,g/n,b/n]};
+ const avgRing=im=>{const d=cropC(im).getContext('2d').getImageData(0,0,w,h).data,pad=Math.round(10*k);let r=0,g=0,b=0,n=0;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const X=x+xx,Y=y+yy;if(X<catC.x0-pad||X>catC.x1+pad||Y<catC.y0-pad||Y>catC.y1+pad||FX.comp[Y*W+X]===catC.id)continue;const i=(yy*w+xx)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return [r/n,g/n,b/n]};
+ const litDImg=litD?src(litD):litImg,unlitDImg=unlitImgD||unlitImgN;
+ catAvg={UN:avgOver(unlitImgN),LN:avgOver(litImg),UD:avgOver(unlitDImg),LD:avgOver(litDImg)};
+ padAvg={UN:avgRing(unlitImgN),LN:avgRing(litImg),UD:avgRing(unlitDImg),LD:avgRing(litDImg)};
+ const masks=()=>{let a;
+  if(catMaskTex){a=cropC(src(catMaskTex))}
+  else{a=cropC(src(catUN));const b=cropC(unlitImgN),ag=a.getContext('2d'),da=ag.getImageData(0,0,w,h),db=b.getContext('2d').getImageData(0,0,w,h).data,o=da.data;
+   for(let i=0;i<o.length;i+=4){const v=Math.abs(o[i]-db[i])+Math.abs(o[i+1]-db[i+1])+Math.abs(o[i+2]-db[i+2])>75?255:0;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}ag.putImageData(da,0,0)}
+  const cm=document.createElement('canvas');cm.width=w;cm.height=h;const cg=cm.getContext('2d');cg.filter=`blur(${2*k}px)`;cg.drawImage(a,0,0);
+  const df=cropC(src(catUN)),dgc=df.getContext('2d'),dd=dgc.getImageData(0,0,w,h),bb=cropC(unlitImgN).getContext('2d').getImageData(0,0,w,h).data,o=dd.data,pad=Math.round(6*k);
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4,X=x+xx,Y=y+yy,inBox=X>=catC.x0-pad&&X<=catC.x1+pad&&Y>=catC.y0-pad&&Y<=catC.y1+pad;
+   const v=inBox&&(Math.abs(o[i]-bb[i])+Math.abs(o[i+1]-bb[i+1])+Math.abs(o[i+2]-bb[i+2])>60)?255:0;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}
+  dgc.putImageData(dd,0,0);const sm=compMask(catC,4);dgc.shadowColor='#fff';dgc.shadowBlur=4*k;for(let n=0;n<2;n++)dgc.drawImage(sm.m,sm.x-x,sm.y-y);dgc.shadowBlur=0;
+  const fm=document.createElement('canvas');fm.width=w;fm.height=h;const fg=fm.getContext('2d');fg.filter=`blur(${2*k}px)`;fg.drawImage(df,0,0);
+  return {cat:PIXI.Texture.from(cm),foot:PIXI.Texture.from(fm)}};
+ const MK=masks();
+ const C_FRAG=`precision highp float;varying vec2 vUv;varying vec2 vRoom;uniform sampler2D uCat,uMask,uFoot;uniform vec3 uTintCat,uTintPad;uniform float uAlpha;
+ void main(){vec4 c=texture2D(uCat,vUv);float cm=smoothstep(.3,.7,texture2D(uMask,vUv).r),fm=smoothstep(.12,.4,texture2D(uFoot,vUv).r);
+ float a=uAlpha*max(cm,fm);vec3 tint=mix(uTintPad,uTintCat,cm);gl_FragColor=vec4(c.rgb*tint*a,a);}`;
+ catShader=PIXI.Shader.from(RL_VERT,C_FRAG,{uCat:PIXI.Texture.from(cropC(src(catUN))),uMask:MK.cat,uFoot:MK.foot,uTintCat:new Float32Array([1,1,1]),uTintPad:new Float32Array([1,1,1]),uAlpha:0,uSize:new Float32Array([W,H])});
+ scene.addChild(new PIXI.Mesh(quad(x,y,w,h),catShader))}
+const lightWeightAt=(px,py,avg)=>{let num=0,den=0;for(const L of lights){const dx=(px-L.x)/W*(W/H),dy=(py-L.y)/H,f=Math.max(0,1-Math.hypot(dx,dy)/L.r)**2;num+=L.v*f;den+=f}return (num+.08*avg)/(den+.08)};
+const wakeCat=()=>{if(!catShader||catTimer>0)return;catTimer=3.5;discover('cat');gsap.to(CAT,{a:1,duration:.25});play1(SFX.meow)};
+const zzz=[];if(catC)for(let i=0;i<3;i++){const z=new PIXI.Text('z',{fontFamily:'Georgia',fontSize:Math.round(26*k),fill:'#ffe2b0'});z.anchor.set(.5);z.t=i/3;scene.addChild(z);zzz.push(z)}
+// mug
+let steamBoost=0;
+// rain on the glass
+const glassCs=FX.comps.filter(c=>c.type==='glass');
+const GB=glassCs.length?{x0:Math.min(...glassCs.map(c=>c.x0)),x1:Math.max(...glassCs.map(c=>c.x1)),y0:Math.min(...glassCs.map(c=>c.y0)),y1:Math.max(...glassCs.map(c=>c.y1))}:{x0:.36*W,x1:.66*W,y0:.02*H,y1:.72*H};
+const glassMask=canvasMask(x=>{const img=x.createImageData(W,H),d=img.data;for(let p=0;p<W*H;p++){const c=FX.byId[FX.comp[p]];if(c&&c.type==='glass'){const i=p*4;d[i]=d[i+1]=d[i+2]=d[i+3]=255}}
+ if(!glassCs.length){x.fillStyle='#fff';x.fillRect(GB.x0,GB.y0,GB.x1-GB.x0,GB.y1-GB.y0)}else x.putImageData(img,0,0);return GB});
+const rainC=new PIXI.Container();rainC.mask=glassMask.sprite;scene.addChild(glassMask.sprite,rainC);
+const dropTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=28;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,28);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(220,235,255,.9)');g.fillStyle=gr;g.fillRect(0,0,4,28);return PIXI.Texture.from(c)})();
+const drops=[];for(let i=0;i<(MOBILE?100:170);i++){const s=new PIXI.Sprite(dropTex);s.anchor.set(.5,1);s.rotation=.07;s.scale.set(R(.6,1.1)*k,R(.8,1.4)*k);s.position.set(R(GB.x0,GB.x1),R(GB.y0,GB.y1));s.v=R(16,26)*k;s.alpha=0;rainC.addChild(s);drops.push(s)}
+const RN={a:0};let rainOn=false;
+const flash=new PIXI.Graphics().beginFill(0xffffff).drawRect(0,0,W,H).endFill();flash.blendMode=PIXI.BLEND_MODES.ADD;flash.alpha=0;scene.addChild(flash);
+const toggleRain=()=>{rainOn=!rainOn;gsap.to(RN,{a:rainOn?1:0,duration:2});if(armed)fadeTo(SFX.rain,rainOn?SFX.rain.baseVol:0,2);if(rainOn)discover('rain')};
+// linger secrets: TV static, record-player notes
+const tvB=OBJ[0].mask.bbox,tvW=tvB.x1-tvB.x0,tvH=tvB.y1-tvB.y0;
+const stC=document.createElement('canvas');stC.width=64;stC.height=40;const stG=stC.getContext('2d'),stImg=stG.createImageData(64,40);
+const tvStatic=new PIXI.Sprite(PIXI.Texture.from(stC));tvStatic.position.set(tvB.x0+tvW*.07,tvB.y0+tvH*.42);tvStatic.width=tvW*.51;tvStatic.height=tvH*.46;tvStatic.alpha=0;scene.addChild(tvStatic);
+const drawStatic=()=>{const d=stImg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}stG.putImageData(stImg,0,0);tvStatic.texture.update()};
+const notes=[];const lsB=OBJ[1].mask.bbox;
+const note=()=>{if(notes.length>10)return;const n=new PIXI.Text(Math.random()<.5?'♪':'♫',{fontFamily:'Georgia',fontSize:Math.round(30*k),fill:'#ffe2b0'});n.anchor.set(.5);n.position.set(R(lsB.x0,lsB.x1),lsB.y0);n.t=0;n.ph=R(0,6);scene.addChild(n);notes.push(n)};
+let staticT=0;
+const tvSecret=()=>{staticT=1.8;discover('static')};
+const recordSecret=()=>{for(let n=0;n<6;n++)setTimeout(note,n*220);discover('record')};
+// music button (lo-fi only; fire and rain sounds follow the scene)
+playBtn.onclick=()=>{arm();playing=!playing;playBtn.innerHTML=playing?ICON_EQ:ICON_PLAY;playBtn.setAttribute('aria-label',playing?'Pause music':'Play ambience');fadeTo(SFX.lofi,playing?SFX.lofi.baseVol:0,1);if(playing)discover('music')};
+// finale: once everything is found, gold leaves drift through the room, the lanterns flare, and the fire lights itself
+const gold=[],goldC=new PIXI.Container();scene.addChild(goldC);
+const celebrate=()=>{for(let i=0;i<160;i++){const l=new PIXI.Sprite(leafTex);l.anchor.set(.5);l.tint=[0xffd37a,0xe0a458,0xfff0c4,0xc0562f][i%4];l.scale.set(R(.4,1)*k);
+  l.position.set(R(0,W),R(-.9*H,.2*H));l.v=R(.9,1.8)*k;l.ph=R(0,6);l.blendMode=PIXI.BLEND_MODES.ADD;l.alpha=.85;goldC.addChild(l);gold.push(l)}
+ lamps.forEach((l,i)=>gsap.delayedCall(.6+i*.25,()=>burst(l.cx,l.cy,8,0xffd37a,2)));
+ if(!fireOn)gsap.delayedCall(1.5,()=>toggleFire());gsap.delayedCall(1.7,()=>burst(FB.cx,FB.base-.05*H,30,0xffd37a,3))};
+addEventListener('cabin:complete',celebrate);window.cabinCelebrate=celebrate;
+
+/* ================= STEAM, DAY RAYS, FINISH ================= */
+const steam=[];for(let i=0;i<14;i++){const s=new PIXI.Sprite(soft);s.anchor.set(.5);s.tint=0xfff3e0;s.blendMode=PIXI.BLEND_MODES.ADD;s.t=R(0,1);s.ph=R(0,6);scene.addChild(s);steam.push(s)}
+const rays=new PIXI.filters.GodrayFilter({angle:-32,gain:.5,lacunarity:2.4,alpha:0,parallel:true});
+const rayLayer=new PIXI.Graphics().beginFill(0xffd9a0,.001).drawRect(0,0,W,H).endFill();rayLayer.filters=[rays];rayLayer.blendMode=PIXI.BLEND_MODES.ADD;scene.addChild(rayLayer);
+const vig=new PIXI.Sprite(vigTex);vig.anchor.set(.5);vig.position.set(W/2,H/2);vig.width=W*1.25;vig.height=H*1.25;vig.alpha=.7;scene.addChild(vig);
+const grain=new PIXI.NoiseFilter(.035);const grade=new PIXI.filters.AdjustmentFilter({saturation:1.06,contrast:1.04});app.stage.filters=MOBILE?[grade]:[grade,grain];
+
+/* ================= INTERACTION ================= */
+const T={x:0,y:0,day:1};const px=gsap.quickTo(T,'x',{duration:1,ease:'power3'}),py=gsap.quickTo(T,'y',{duration:1,ease:'power3'});
+let cur=0,hoverT=0,staticDone=false,overMoon=false;
+const toImg=e=>{let x=Math.floor((e.clientX-scene.x)/scene.scale.x),y=Math.floor((e.clientY-scene.y)/scene.scale.y);
+ if(x>=0&&y>=0&&x<W&&y<H){const dv=Dsm[((y/DS|0)*dw+(x/DS|0))*4]/255-.5;x=Math.round(x+dv*parallax.scale.x/scene.scale.x);y=Math.round(y+dv*parallax.scale.y/scene.scale.y)}return [x,y]};
+const idAt=(x,y)=>x>=0&&y>=0&&x<W&&y<H?idMap[y*W+x]:0;
+const skyAt=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&M[(y*W+x)*4]+M[(y*W+x)*4+1]+M[(y*W+x)*4+2]>600;
+const moonAt=(x,y)=>Math.hypot(x-MOON.x,y-MOON.y)<MOON.r;
+function setHover(i){if(i===cur)return;hoverT=0;staticDone=false;
+ if(cur){const p=OBJ[cur-1];gsap.killTweensOf(p);gsap.to(p,{hov:0,duration:.3})}
+ cur=i;app.view.style.cursor=i?'pointer':'';
+ if(i){const o=OBJ[i-1];gsap.killTweensOf(o);gsap.to(o,{hov:1,duration:.4})}}
+function toggleDay(){const toNight=T.day>=.5;gsap.to(T,{day:toNight?0:1,duration:3.5,ease:'sine.inOut'});
+ if(toNight&&!autoLitDone){autoLitDone=true;lamps.filter(l=>l.L.on<.5).forEach((l,i)=>gsap.delayedCall(1.4+i*.3,()=>toggleLamp(l)))}
+ if(toNight)discover('hour')}
+// click priority: small easter-egg objects → fire → main objects → sky/moon → glass
+const resolve=(x,y)=>{const fx=fxAt(x,y);if(fx&&fx.type!=='glass')return {fx};if(fireAt(x,y))return {fire:true};const i=idAt(x,y);if(i)return {i};
+ if(moonAt(x,y)||skyAt(x,y))return {sky:true};if(fx)return {fx};return {}};
+const act=(x,y)=>{const r=resolve(x,y);
+ if(openKey){if(r.i&&OBJ[r.i-1].key!==openKey){setHover(r.i);openCat(OBJ[r.i-1].key)}else closeCat();return}
+ if(r.i){setHover(r.i);openCat(OBJ[r.i-1].key);return}
+ if(r.fire){toggleFire();return}
+ if(r.sky){toggleDay();return}
+ if(r.fx){const c=r.fx;if(c.type==='lamp')toggleLamp(lamps.find(l=>l.comps.includes(c)));else if(c.type==='candle')toggleCandle(candles.find(l=>l.c===c));
+  else if(c.type==='cat')wakeCat();else if(c.type==='mug'){steamBoost=1;discover('mug');burst(c.cx,c.y0,4,0xfff3e0,.6)}else if(c.type==='glass')toggleRain()}};
+const hold=(x,y)=>{const i=idAt(x,y);if(!i)return;setHover(i);const key=OBJ[i-1].key;if(key==='watch')tvSecret();if(key==='listen')recordSecret()};
+// pointer model: touch drags to pan, taps act, press-and-hold reveals; mouse hovers and clicks
+const clamp=v=>gsap.utils.clamp(-1,1,v);let drag=null,holdT=null;
+app.view.addEventListener('pointerdown',e=>{arm();drag={x:e.clientX,y:e.clientY,tx:T.x,ty:T.y,moved:false};
+ if(MOBILE){const [x,y]=toImg(e);holdT=setTimeout(()=>{holdT=null;if(drag)drag.held=true;hold(x,y)},900)}});
+addEventListener('pointermove',e=>{
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8){drag.moved=true;if(holdT){clearTimeout(holdT);holdT=null}}
+  if(MOBILE){px(clamp(drag.tx-dx/innerWidth*2.4));py(clamp(drag.ty-dy/innerHeight*1.6));return}}
+ if(MOBILE)return;
+ px((e.clientX/innerWidth-.5)*2);py((e.clientY/innerHeight-.5)*2);
+ const [x,y]=toImg(e),r=resolve(x,y);setHover(r.i||0);overMoon=!r.i&&moonAt(x,y);
+ if(!r.i)app.view.style.cursor=(r.fx||r.sky||r.fire)?'pointer':''});
+addEventListener('pointerup',e=>{if(holdT){clearTimeout(holdT);holdT=null}
+ if(drag&&!drag.moved&&!drag.held&&e.target===app.view){const [x,y]=toImg(e);act(x,y)}drag=null;if(MOBILE)setTimeout(()=>setHover(0),600)});
+addEventListener('pointercancel',()=>{drag=null;if(holdT){clearTimeout(holdT);holdT=null}});
+const clearHover=()=>{setHover(0);overMoon=false;app.view.style.cursor=''};
+document.documentElement.addEventListener('mouseleave',clearHover);addEventListener('blur',clearHover);
+
+/* ================= LOOP ================= */
+let t=0;
+app.ticker.add(()=>{const dt=app.ticker.deltaTime,ds=dt/60;t+=ds;const d=T.day,ra=RN.a,fa=FIRE.a;
+ // camera: far plane drifts part of the way, near plane travels the full overscan via depth displacement
+ const s=scene.scale.x,ox=innerWidth-W*s,oy=innerHeight-H*s,CAP=MOBILE?60:1e9;
+ const D=gsap.utils.clamp(-CAP,CAP,.45*ox*T.x),Dy=gsap.utils.clamp(-CAP*.6,CAP*.6,.35*oy*T.y);
+ parallax.scale.set(-D,-Dy);scene.position.set(ox/2+ox*T.x/2,oy/2+oy*T.y/2);
+ skyFX.alpha=1-d;if(!MOBILE)grain.seed=Math.random();
+ rays.alpha=.22*d*(1-.8*ra);rays.time=t*.25;grade.saturation=1.06+.24*d;grade.contrast=1.04+.12*d;grade.gamma=1-.07*d;
+ const f=.86+.09*Math.sin(t*6.3)+.05*Math.sin(t*14.7)+.04*(Math.random()-.5);
+ // lights → relight shader (steady blend; motion lives in the sprites)
+ for(const l of lamps){const fl=gust(l.L,ds,t);l.L.v=l.L.on;l.glass.alpha=.9*l.L.on*fl*(1-.2*d);l.g.alpha=l.base*l.L.on*fl*(1-.85*d)}
+ for(const c of candles){const fl=gust(c.L,ds,t);c.L.v=c.L.on;c.fl.scale.set(c.fl.bsx*(1+(fl-1)*.5),c.fl.bsy*fl);c.fl.skew.x=.07*Math.sin(t*2.3+c.L.ph)+(fl-1)*.5;
+  c.fl.alpha=c.L.on*(.8+.2*fl)*(1-.3*d);c.g.alpha=c.base*c.L.on*fl*(1-.85*d)}
+  if(d<.5&&fa<.05&&lamps.length&&lamps.every(l=>l.L.on<.5)&&candles.every(c=>c.L.on<.5))discover('dark');
+ fireLight.v=fa*(.96+.04*Math.sin(t*1.1));
+ let sum=0;lights.forEach((L,i)=>{LP[2*i]=L.x/W;LP[2*i+1]=L.y/H;LR[i]=L.r;LO[i]=L.v;sum+=L.v});
+ const avg=lights.length?sum/lights.length:1;
+ roomShader.uniforms.uCount=lights.length;roomShader.uniforms.uDay=d;roomShader.uniforms.uAvgOn=avg;roomShader.uniforms.uPos=LP;roomShader.uniforms.uRad=LR;roomShader.uniforms.uOn=LO;
+ if(catShader){const wc=lightWeightAt(catC.cx,catC.cy,avg),mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),ratio=(A,base)=>new Float32Array(A.map((v,i)=>Math.min(4,Math.max(.25,v/Math.max(1,base[i])))));
+  catShader.uniforms.uTintCat=ratio(mx(mx(catAvg.UN,catAvg.LN,wc),mx(catAvg.UD,catAvg.LD,wc),d),catAvg.UN);
+  catShader.uniforms.uTintPad=ratio(mx(mx(padAvg.UN,padAvg.LN,wc),mx(padAvg.UD,padAvg.LD,wc),d),padAvg.UN);catShader.uniforms.uAlpha=CAT.a}
+ // fire
+ fireShader.uniforms.uTime=t;fireShader.uniforms.uIntensity=(.9+.15*Math.sin(t*5.1)+.05*Math.sin(t*17))*fa*.85;
+ hearth.alpha=hearth.base*f*(1-.65*d)*fa;floorGlow.alpha=floorGlow.base*f*(1-.65*d)*fa;stoneGlow.alpha=stoneGlow.base*f*(1-.5*d)*fa;roomTint.alpha=.05*f*(1-d)*fa;
+ if(fa>.05&&Math.random()<.5*fa)spark();
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=(p.vx+Math.sin(p.y*.04/k+p.ph)*.5*k)*dt;p.y+=p.vy*dt;p.life-=p.decay*dt;p.alpha=Math.max(p.life,0);if(p.life<=0){embers.removeChild(p);parts.splice(i,1)}}
+ // sky
+ moon.alpha=(.3+.05*Math.sin(t*1.2))*(1-.5*ra);for(const s of stars)s.alpha=(.35+.65*Math.abs(Math.sin(t*1.7+s.ph)))*(1-.75*ra);
+ moonCue.alpha+=((overMoon?.5*(1-d):0)-moonCue.alpha)*.12*dt;
+ // object highlights
+ for(const o of OBJ){const pulse=Math.pow(Math.max(0,Math.sin(t*.45+o.ph)),3);o.halo.alpha=(1-o.hov)*.55*pulse;o.rim.alpha=.6*o.hov}
+ // linger secrets (mouse); touch uses press-and-hold
+ if(cur&&!MOBILE){hoverT+=ds;const key=OBJ[cur-1].key;if(key==='watch'&&hoverT>3&&!staticDone){staticDone=true;tvSecret()}if(key==='listen'&&hoverT>2.5&&Math.random()<.05){note();discover('record')}}
+ if(staticT>0){staticT-=ds;drawStatic();tvStatic.alpha=Math.min(1,staticT*1.5)*(.35+.3*Math.random())}else tvStatic.alpha=0;
+ for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.t+=ds*.35;n.y-=.9*k*dt;n.x+=Math.sin(n.t*6+n.ph)*.6*k;n.alpha=Math.sin(Math.min(1,n.t)*Math.PI);n.rotation=Math.sin(n.t*4)*.2;if(n.t>=1){scene.removeChild(n);notes.splice(i,1)}}
+ // bursts, smoke
+ for(let i=fxP.length-1;i>=0;i--){const p=fxP[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.05*k*dt;p.life-=p.decay*dt;p.alpha=Math.max(p.life,0);if(p.life<=0){fxParts.removeChild(p);fxP.splice(i,1)}}
+ for(const c of candles)if(c.smoke>0){c.smoke-=ds;if(Math.random()<.22)puffSmoke(c.c.cx,c.c.y0)}
+ for(let i=smoke.length-1;i>=0;i--){const p=smoke[i];p.life-=p.decay*dt;p.x+=(p.vx+Math.sin(t*2+p.ph)*.2*k)*dt;p.y+=p.vy*dt;p.scale.set(p.scale.x*1.01);p.alpha=Math.sin(Math.max(0,p.life)*Math.PI)*.16;if(p.life<=0){smokeC.removeChild(p);smoke.splice(i,1)}}
+ // cat
+ if(catTimer>0){catTimer-=ds;if(catTimer<=0)gsap.to(CAT,{a:0,duration:.5})}
+ for(const z of zzz){z.t+=ds*.28;if(z.t>1)z.t=0;const u=z.t;z.position.set(catC.x0+(catC.x1-catC.x0)*.28+Math.sin(u*5)*10*k,catC.y0-u*.07*H);z.alpha=Math.sin(u*Math.PI)*.75*(1-CAT.a);z.scale.set(.6+u*.7)}
+ // steam
+ steamBoost=Math.max(0,steamBoost-ds/4);
+ for(const s of steam){s.t+=dt*.004*(1+steamBoost);if(s.t>1)s.t=0;const u=s.t;s.position.set(.277*W+Math.sin(u*6+s.ph)*14*k,.905*H-u*.11*H*(1+.3*steamBoost));s.scale.set((.12+u*.35)*k*(1+.4*steamBoost));s.alpha=Math.sin(u*Math.PI)*.22*(1+1.6*steamBoost)}
+ // rain + lightning
+ if(ra>.01){for(const s of drops){s.y+=s.v*dt;s.x+=s.v*.07*dt;if(s.y>GB.y1+30*k){s.y=GB.y0-R(0,.3*H);s.x=R(GB.x0,GB.x1)}s.alpha=.6*ra}
+  if(Math.random()<.0035*dt*ra)flash.alpha=.45;if(flash.alpha>.08&&flash.alpha<.2&&Math.random()<.25)flash.alpha=.35}
+ flash.alpha*=Math.pow(.82,dt);
+ // leaves
+ for(const l of leaves){l.y+=l.v*dt;l.x+=Math.sin(t*1.4+l.ph)*.7*k;l.rotation+=.018*dt;if(l.y>.74*H){l.y=0;l.x=R(.36,.68)*W}}
+ for(let i=gold.length-1;i>=0;i--){const l=gold[i];l.y+=l.v*dt;l.x+=Math.sin(t*1.6+l.ph)*.9*k;l.rotation+=.025*dt;if(l.y>H+20){goldC.removeChild(l);gold.splice(i,1)}}
+});
+
+/* ================= REVEAL ================= */
+T.x=-.35;T.y=-.15;
+app.ticker.addOnce(()=>{requestAnimationFrame(()=>{document.getElementById('loader').classList.add('done');
+ gsap.to(T,{x:0,y:0,duration:4,ease:'sine.inOut'});
+ setTimeout(()=>document.getElementById('loader').remove(),1800)})});
+})().catch(e=>{console.error(e);const h=document.getElementById('lhint');if(h){h.textContent='Something didn’t load: '+e.message;h.style.opacity=1}});
+</script></body></html>
